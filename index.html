@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True Night: Ankara to Istanbul - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 100%);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #gameContainer {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            background: #000;
+            border: 4px solid #6b4eff;
+            border-radius: 4px;
+            box-shadow: 0 0 40px rgba(107, 78, 255, 0.5);
+        }
+        
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border: 2px solid #6b4eff;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+            z-index: 10;
+        }
+        
+        .ui-title {
+            color: #6b4eff;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 18px;
+            text-shadow: 0 0 5px #6b4eff;
+        }
+        
+        .ui-value {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+        
+        .ui-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+        
+        #gameStartScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a3a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .game-title {
+            font-size: 48px;
+            color: #6b4eff;
+            text-shadow: 0 0 10px #6b4eff;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+        
+        .game-subtitle {
+            font-size: 24px;
+            color: #00ffcc;
+            margin-bottom: 30px;
+            text-shadow: 0 0 5px #00ffcc;
+        }
+        
+        .game-instructions {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border: 2px solid #6b4eff;
+            border-radius: 8px;
+            max-width: 500px;
+            margin-bottom: 30px;
+        }
+        
+        .instruction-title {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .instruction-item {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .key {
+            background: #222;
+            padding: 4px 10px;
+            border: 1px solid #6b4eff;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .start-button {
+            background: linear-gradient(135deg, #6b4eff, #8a6eff);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(107, 78, 255, 0.5);
+        }
+        
+        .start-button:hover {
+            background: linear-gradient(135deg, #8a6eff, #6b4eff);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(107, 78, 255, 0.7);
+        }
+        
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+        }
+        
+        .game-over-title {
+            font-size: 42px;
+            color: #ff3366;
+            text-shadow: 0 0 10px #ff3366;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .game-over-stats {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border: 2px solid #ff3366;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            min-width: 300px;
+        }
+        
+        .stats-title {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .stats-label {
+            color: #aaa;
+        }
+        
+        .stats-value {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+        
+        #pauseScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+        }
+        
+        .pause-title {
+            font-size: 42px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ffcc00;
+            margin-bottom: 20px;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .pause-subtitle {
+            color: #aaa;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .pause-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .pause-button {
+            background: linear-gradient(135deg, #6b4eff, #8a6eff);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 200px;
+        }
+        
+        .pause-button:hover {
+            background: linear-gradient(135deg, #8a6eff, #6b4eff);
+            transform: scale(1.05);
+        }
+        
+        .distance-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border: 2px solid #00ffcc;
+            border-radius: 8px;
+            width: 300px;
+            z-index: 10;
+        }
+        
+        .distance-title {
+            color: #00ffcc;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .distance-track {
+            height: 20px;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .distance-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffcc, #00cc99);
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .distance-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .city-marker {
+            position: absolute;
+            bottom: 30px;
+            color: #ffcc00;
+            font-size: 12px;
+            transform: translateX(-50%);
+        }
+        
+        .city-marker::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 2px;
+            height: 10px;
+            background: #ffcc00;
+            transform: translateX(-50%);
+        }
+        
+        .hud {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+        
+        .hud-item {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border: 2px solid #6b4eff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hud-icon {
+            width: 24px;
+            height: 24px;
+            background: #6b4eff;
+            border-radius: 4px;
+        }
+        
+        .hud-text {
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .collectible {
+            position: absolute;
+            z-index: 5;
+        }
+        
+        .moon {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #ccc 50%, #888 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 255, 200, 0.5);
+            z-index: 1;
+        }
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .sign {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 2px solid #ffcc00;
+            min-width: 120px;
+        }
+        
+        .sign-post {
+            position: absolute;
+            width: 4px;
+            height: 40px;
+            background: #ffcc00;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .environment-indicator {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border: 2px solid #00ffcc;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #00ffcc;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .environment-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .sleep-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffcc00;
+            font-size: 24px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+            z-index: 20;
+            display: none;
+        }
+        
+        .power-up-indicator {
+            position: absolute;
+            top: 120px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border: 2px solid #ff00ff;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #ff00ff;
+            z-index: 10;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .power-up-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff00ff;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .tutorial-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .tutorial-content {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border: 2px solid #6b4eff;
+            border-radius: 8px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .tutorial-section {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .tutorial-section-title {
+            color: #ffcc00;
+            font-size: 20px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #6b4eff;
+            padding-bottom: 5px;
+        }
+        
+        .tutorial-image {
+            width: 100%;
+            height: 120px;
+            background: #1a1a3a;
+            border: 2px solid #6b4eff;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        @media (max-width: 800px) {
+            #gameCanvas {
+                width: 95vw;
+                height: 70vh;
+            }
+            
+            .game-title {
+                font-size: 32px;
+            }
+            
+            .game-subtitle {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="450"></canvas>
+        
+        <div class="game-ui">
+            <div class="ui-title">TRUE NIGHT</div>
+            <div>Distance: <span id="distanceValue" class="ui-value">0km</span></div>
+            <div>Lives: <span id="livesValue" class="ui-value">3</span></div>
+            <div class="ui-section">
+                <div>Stars: <span id="starsValue" class="ui-value">0/200</span></div>
+                <div>Speed: <span id="speedValue" class="ui-value">Normal</span></div>
+            </div>
+        </div>
+        
+        <div class="distance-bar">
+            <div class="distance-title">ANKARA → ISTANBUL</div>
+            <div class="distance-track">
+                <div id="distanceProgress" class="distance-progress"></div>
+                <div class="city-marker" style="left: 0%;">ANKARA</div>
+                <div class="city-marker" style="left: 16.6%;">FOREST</div>
+                <div class="city-marker" style="left: 50%;">MOUNTAINS</div>
+                <div class="city-marker" style="left: 83.3%;">COAST</div>
+                <div class="city-marker" style="left: 100%;">ISTANBUL</div>
+            </div>
+            <div class="distance-labels">
+                <span>0km</span>
+                <span>100km</span>
+                <span>300km</span>
+                <span>500km</span>
+                <span>600km</span>
+            </div>
+        </div>
+        
+        <div class="environment-indicator">
+            <div class="environment-icon" id="environmentIcon"></div>
+            <span id="environmentName">ANKARA CITY</span>
+        </div>
+        
+        <div class="power-up-indicator" id="powerUpIndicator">
+            <div class="power-up-icon"></div>
+            <span id="powerUpText">DESTRUCTION MODE: 8s</span>
+        </div>
+        
+        <div class="sleep-indicator" id="sleepIndicator">
+            Zzz... (Press any key to wake up)
+        </div>
+        
+        <div class="hud">
+            <div class="hud-item">
+                <div class="hud-icon"></div>
+                <div class="hud-text">SPACE = Jump</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-icon"></div>
+                <div class="hud-text">P = Pause</div>
+            </div>
+        </div>
+        
+        <div id="gameStartScreen">
+            <h1 class="game-title">TRUE NIGHT</h1>
+            <div class="game-subtitle">Ankara to Istanbul - The Epic 600km Journey</div>
+            
+            <div class="game-instructions">
+                <div class="instruction-title">THE ULTIMATE JOURNEY...</div>
+                <p>True Night, the legendary black cat, must travel 600km from Ankara to Istanbul under the cover of darkness.</p>
+                <p>Journey through cities, forests, and mountains. Collect stars, avoid obstacles, and reach Istanbul!</p>
+                
+                <div class="instruction-title" style="margin-top: 20px;">NEW FEATURES:</div>
+                <p>• <strong>Longer journey</strong> - 600km total distance</p>
+                <p>• <strong>Destruction power-up</strong> - Press <span class="key">Ä</span> to destroy obstacles</p>
+                <p>• <strong>Enhanced pause menu</strong> with pixel art scene</p>
+                
+                <div class="instruction-title" style="margin-top: 20px;">CONTROLS:</div>
+                <div class="instruction-item">
+                    <div class="key">←</div>
+                    <div>Move Left</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="key">→</div>
+                    <div>Move Right</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="key">SPACE</div>
+                    <div>Jump</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="key">Ä</div>
+                    <div>Destroy Obstacles (8s)</div>
+                </div>
+                <div class="instruction-item">
+                    <div class="key">P</div>
+                    <div>Pause Game</div>
+                </div>
+            </div>
+            
+            <button id="startButton" class="start-button">BEGIN EPIC JOURNEY</button>
+        </div>
+        
+        <div id="gameOverScreen">
+            <h2 class="game-over-title" id="gameOverTitle">JOURNEY ENDED</h2>
+            <div class="game-over-stats">
+                <div class="stats-title">YOUR JOURNEY</div>
+                <div class="stats-item">
+                    <span class="stats-label">Distance Covered:</span>
+                    <span id="finalDistance" class="stats-value">0km</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-label">Stars Collected:</span>
+                    <span id="finalStars" class="stats-value">0</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-label">Time Traveled:</span>
+                    <span id="finalTime" class="stats-value">0s</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-label">Obstacles Destroyed:</span>
+                    <span id="finalDestroyed" class="stats-value">0</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-label">Environments:</span>
+                    <span id="finalEnvironments" class="stats-value">1</span>
+                </div>
+            </div>
+            
+            <div class="pause-buttons">
+                <button id="restartButton" class="pause-button">TRY AGAIN</button>
+                <button id="menuButton" class="pause-button">MAIN MENU</button>
+            </div>
+        </div>
+        
+        <div id="pauseScreen">
+            <canvas id="pauseCanvas" width="800" height="450" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;"></canvas>
+            <h2 class="pause-title">JOURNEY PAUSED</h2>
+            <p class="pause-subtitle">The night waits for no cat...</p>
+            
+            <div class="pause-buttons">
+                <button id="resumeButton" class="pause-button">RESUME JOURNEY</button>
+                <button id="tutorialButton" class="pause-button">TUTORIAL</button>
+                <button id="exitButton" class="pause-button">EXIT GAME</button>
+            </div>
+        </div>
+        
+        <div id="tutorialScreen" class="tutorial-screen">
+            <div class="tutorial-content">
+                <h2 style="color: #6b4eff; margin-bottom: 20px;">TRUE NIGHT - TUTORIAL</h2>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">THE JOURNEY</div>
+                    <p>True Night must travel 600km from Ankara to Istanbul. The journey is divided into 6 environments:</p>
+                    <ul style="margin: 10px 0 10px 20px; color: #aaa;">
+                        <li>Ankara City (0-100km)</li>
+                        <li>Ankara Suburbs (100-200km)</li>
+                        <li>Central Forest (200-300km)</li>
+                        <li>Mountain Pass (300-400km)</li>
+                        <li>Coastal Road (400-500km)</li>
+                        <li>Istanbul Outskirts (500-600km)</li>
+                    </ul>
+                    <p>Each environment has unique obstacles and visual style.</p>
+                </div>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">CONTROLS</div>
+                    <p><strong>Movement:</strong> Use Arrow Keys or A/D to move left/right</p>
+                    <p><strong>Jump:</strong> Spacebar or W/Arrow Up</p>
+                    <p><strong>Destroy Obstacles:</strong> Press <span style="background: #222; padding: 2px 8px; border: 1px solid #6b4eff; border-radius: 3px;">Ä</span> key (activates 8-second destruction mode)</p>
+                    <p><strong>Pause:</strong> P key</p>
+                </div>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">POWER-UPS & FEATURES</div>
+                    <p><strong>Stars:</strong> Collect stars to increase speed. Every 10 stars gives a permanent speed boost.</p>
+                    <p><strong>Destruction Mode:</strong> When activated (Ä key), True Night can destroy any obstacle by touching it. Lasts 8 seconds.</p>
+                    <p><strong>Sleep Mode:</strong> If idle for 10 seconds, True Night will sleep. Press any key to wake up.</p>
+                    <p><strong>Lives:</strong> You start with 3 lives. Lose all lives and the journey ends.</p>
+                </div>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">TIPS FOR SUCCESS</div>
+                    <p>1. Use destruction mode strategically for difficult obstacle sections</p>
+                    <p>2. Collect stars to increase your running speed</p>
+                    <p>3. Watch for environmental changes - each area has different challenges</p>
+                    <p>4. Don't rush - time your jumps carefully</p>
+                    <p>5. Use the distance bar to track your progress</p>
+                </div>
+                
+                <button id="closeTutorialButton" class="start-button" style="margin-top: 20px;">BACK TO PAUSE MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const pauseCanvas = document.getElementById('pauseCanvas');
+        const pauseCtx = pauseCanvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
+        const gameStartScreen = document.getElementById('gameStartScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const pauseScreen = document.getElementById('pauseScreen');
+        const tutorialScreen = document.getElementById('tutorialScreen');
+        const sleepIndicator = document.getElementById('sleepIndicator');
+        const powerUpIndicator = document.getElementById('powerUpIndicator');
+        const environmentName = document.getElementById('environmentName');
+        const environmentIcon = document.getElementById('environmentIcon');
+        const powerUpText = document.getElementById('powerUpText');
+        
+        // Game state
+        let gameState = {
+            running: false,
+            gameTime: 0,
+            distance: 0,
+            maxDistance: 600, // INCREASED: Ankara to Istanbul is now 600km
+            stars: 0,
+            maxStars: 200,
+            lives: 3,
+            score: 0,
+            speed: 1,
+            gameOver: false,
+            paused: false,
+            idleTime: 0,
+            sleeping: false,
+            destructionMode: false, // NEW: Destruction power-up
+            destructionTime: 0, // NEW: Timer for destruction mode
+            obstaclesDestroyed: 0, // NEW: Count of destroyed obstacles
+            currentEnvironment: 0,
+            environments: [
+                { name: "ANKARA CITY", color: "#4a4a7a", iconColor: "#6b4eff", length: 100 },
+                { name: "ANKARA SUBURBS", color: "#3a5a4a", iconColor: "#44aa44", length: 100 },
+                { name: "CENTRAL FOREST", color: "#2a4a3a", iconColor: "#228822", length: 100 },
+                { name: "MOUNTAIN PASS", color: "#5a4a3a", iconColor: "#aa8844", length: 100 },
+                { name: "COASTAL ROAD", color: "#3a4a5a", iconColor: "#4a9cff", length: 100 },
+                { name: "ISTANBUL OUTSKIRTS", color: "#5a4a7a", iconColor: "#8a6eff", length: 100 }
+            ],
+            died: false,
+            deathAnimation: 0,
+            deathJump: 0
+        };
+        
+        // Player variables
+        const player = {
+            x: 100,
+            y: 300,
+            width: 20,
+            height: 20,
+            velocityX: 0,
+            velocityY: 0,
+            speed: 3,
+            jumpForce: -9, // Weaker jump for floatier feel
+            gravity: 0.3, // Reduced gravity
+            grounded: false,
+            facingRight: true,
+            sleeping: false,
+            sleepFrame: 0,
+            idleTime: 0,
+            lastInputTime: 0,
+            glowing: false, // NEW: Glow effect during destruction mode
+            glowPhase: 0
+        };
+        
+        // Game objects
+        const platforms = [];
+        const obstacles = [];
+        const collectibles = [];
+        const backgroundElements = [];
+        const signs = [];
+        let scrollX = 0;
+        let levelLength = 40000; // Longer level for 600km (40,000 pixels)
+        
+        // Initialize game
+        function initGame() {
+            // Reset game state
+            gameState = {
+                running: true,
+                gameTime: 0,
+                distance: 0,
+                maxDistance: 600,
+                stars: 0,
+                maxStars: 200,
+                lives: 3,
+                score: 0,
+                speed: 1,
+                gameOver: false,
+                paused: false,
+                idleTime: 0,
+                sleeping: false,
+                destructionMode: false,
+                destructionTime: 0,
+                obstaclesDestroyed: 0,
+                currentEnvironment: 0,
+                environments: [
+                    { name: "ANKARA CITY", color: "#4a4a7a", iconColor: "#6b4eff", length: 100 },
+                    { name: "ANKARA SUBURBS", color: "#3a5a4a", iconColor: "#44aa44", length: 100 },
+                    { name: "CENTRAL FOREST", color: "#2a4a3a", iconColor: "#228822", length: 100 },
+                    { name: "MOUNTAIN PASS", color: "#5a4a3a", iconColor: "#aa8844", length: 100 },
+                    { name: "COASTAL ROAD", color: "#3a4a5a", iconColor: "#4a9cff", length: 100 },
+                    { name: "ISTANBUL OUTSKIRTS", color: "#5a4a7a", iconColor: "#8a6eff", length: 100 }
+                ],
+                died: false,
+                deathAnimation: 0,
+                deathJump: 0
+            };
+            
+            // Reset player
+            player.x = 100;
+            player.y = 300;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            player.grounded = false;
+            player.facingRight = true;
+            player.sleeping = false;
+            player.sleepFrame = 0;
+            player.idleTime = 0;
+            player.lastInputTime = Date.now();
+            player.glowing = false;
+            player.glowPhase = 0;
+            
+            // Clear arrays
+            platforms.length = 0;
+            obstacles.length = 0;
+            collectibles.length = 0;
+            backgroundElements.length = 0;
+            signs.length = 0;
+            scrollX = 0;
+            
+            // Create the long level
+            createLongLevel();
+            
+            // Create stars in the sky
+            createStars();
+            
+            // Update UI
+            updateUI();
+            updateEnvironmentIndicator();
+            powerUpIndicator.style.display = 'none';
+            
+            // Hide start screen, show game
+            gameStartScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            pauseScreen.style.display = 'none';
+            tutorialScreen.style.display = 'none';
+            sleepIndicator.style.display = 'none';
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Create a much longer level with different environments
+        function createLongLevel() {
+            // Create ground platform that spans entire level
+            for (let i = 0; i < levelLength / 64; i++) {
+                // Change ground color based on environment
+                let groundColor = '#333';
+                let grassColor = '#44aa44';
+                
+                // Different environments have different ground
+                const envIndex = Math.floor(i * 64 / (levelLength / 6));
+                if (envIndex === 1) { // Suburbs
+                    groundColor = '#554433';
+                    grassColor = '#55aa44';
+                } else if (envIndex === 2) { // Forest
+                    groundColor = '#443322';
+                    grassColor = '#338833';
+                } else if (envIndex === 3) { // Mountains
+                    groundColor = '#665544';
+                    grassColor = '#aa8844';
+                } else if (envIndex === 4) { // Coastal
+                    groundColor = '#334455';
+                    grassColor = '#4488aa';
+                } else if (envIndex === 5) { // Istanbul outskirts
+                    groundColor = '#554466';
+                    grassColor = '#8a6eff';
+                }
+                
+                platforms.push({
+                    x: i * 64,
+                    y: canvas.height - 40,
+                    width: 64,
+                    height: 40,
+                    color: groundColor,
+                    grassColor: grassColor
+                });
+            }
+            
+            // Create varied platforms throughout the level
+            let platformX = 200;
+            while (platformX < levelLength) {
+                const envIndex = Math.floor(platformX / (levelLength / 6));
+                let platformColor = '#555';
+                
+                if (envIndex === 1) platformColor = '#665544';
+                else if (envIndex === 2) platformColor = '#554433';
+                else if (envIndex === 3) platformColor = '#776655';
+                else if (envIndex === 4) platformColor = '#445566';
+                else if (envIndex === 5) platformColor = '#665577';
+                
+                const platformWidth = 60 + Math.random() * 80;
+                const platformHeight = 20;
+                const platformY = canvas.height - 120 - Math.random() * 100;
+                
+                platforms.push({
+                    x: platformX,
+                    y: platformY,
+                    width: platformWidth,
+                    height: platformHeight,
+                    color: platformColor,
+                    grassColor: platformColor
+                });
+                
+                // Add obstacles on some platforms
+                if (Math.random() > 0.7) {
+                    obstacles.push({
+                        x: platformX + platformWidth / 2 - 10,
+                        y: platformY - 40,
+                        width: 20,
+                        height: 40,
+                        color: '#ff5555',
+                        type: 'spike',
+                        destroyable: true
+                    });
+                }
+                
+                // Add collectibles above platforms
+                if (Math.random() > 0.5) {
+                    for (let j = 0; j < 3; j++) {
+                        collectibles.push({
+                            x: platformX + 10 + j * 20,
+                            y: platformY - 30,
+                            collected: false,
+                            size: 8,
+                            color: '#ffff00',
+                            pulse: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+                
+                platformX += 200 + Math.random() * 300;
+            }
+            
+            // Create environment-specific obstacles
+            createEnvironmentObstacles();
+            
+            // Create signs marking distances and locations
+            createSigns();
+            
+            // Create background elements for each environment
+            createEnvironmentBackgrounds();
+        }
+        
+        // Create environment-specific obstacles
+        function createEnvironmentObstacles() {
+            // City obstacles (Ankara)
+            for (let i = 0; i < 40; i++) {
+                obstacles.push({
+                    x: 500 + i * 800,
+                    y: canvas.height - 80,
+                    width: 30,
+                    height: 40,
+                    color: '#ff5555',
+                    type: 'car',
+                    destroyable: true
+                });
+            }
+            
+            // Forest obstacles
+            for (let i = 0; i < 25; i++) {
+                obstacles.push({
+                    x: 7000 + i * 1000,
+                    y: canvas.height - 60,
+                    width: 40,
+                    height: 60,
+                    color: '#aa5500',
+                    type: 'tree',
+                    destroyable: true
+                });
+            }
+            
+            // Mountain obstacles
+            for (let i = 0; i < 30; i++) {
+                obstacles.push({
+                    x: 15000 + i * 900,
+                    y: canvas.height - 50,
+                    width: 50,
+                    height: 50,
+                    color: '#888888',
+                    type: 'rock',
+                    destroyable: true
+                });
+            }
+            
+            // Coastal obstacles
+            for (let i = 0; i < 25; i++) {
+                obstacles.push({
+                    x: 22000 + i * 1000,
+                    y: canvas.height - 45,
+                    width: 40,
+                    height: 45,
+                    color: '#55aaff',
+                    type: 'buoy',
+                    destroyable: true
+                });
+            }
+            
+            // Istanbul obstacles
+            for (let i = 0; i < 20; i++) {
+                obstacles.push({
+                    x: 30000 + i * 800,
+                    y: canvas.height - 70,
+                    width: 35,
+                    height: 70,
+                    color: '#ff66aa',
+                    type: 'lamp',
+                    destroyable: true
+                });
+            }
+        }
+        
+        // Create signs marking distances
+        function createSigns() {
+            // Major signs
+            signs.push({
+                x: 100,
+                text: "ANKARA\nKM: 0",
+                color: "#ffcc00"
+            });
+            
+            signs.push({
+                x: 6666, // 100km mark
+                text: "LEAVING ANKARA\nKM: 100",
+                color: "#ffcc00"
+            });
+            
+            signs.push({
+                x: 13333, // 200km mark
+                text: "CENTRAL FOREST\nKM: 200",
+                color: "#44ff44"
+            });
+            
+            signs.push({
+                x: 20000, // 300km mark
+                text: "MOUNTAIN PASS\nKM: 300",
+                color: "#ffaa44"
+            });
+            
+            signs.push({
+                x: 26666, // 400km mark
+                text: "COASTAL ROAD\nKM: 400",
+                color: "#44aaff"
+            });
+            
+            signs.push({
+                x: 33333, // 500km mark
+                text: "APPROACHING\nISTANBUL\nKM: 500",
+                color: "#aa44ff"
+            });
+            
+            signs.push({
+                x: levelLength - 500,
+                text: "ISTANBUL\nKM: 600",
+                color: "#ffcc00"
+            });
+            
+            // Kilometer markers every 10km
+            for (let km = 10; km < 600; km += 20) {
+                const xPos = (km / 600) * levelLength;
+                if (xPos > 100 && xPos < levelLength - 100) {
+                    signs.push({
+                        x: xPos,
+                        text: `KM: ${km}`,
+                        color: "#aaaaaa",
+                        small: true
+                    });
+                }
+            }
+        }
+        
+        // Create environment backgrounds
+        function createEnvironmentBackgrounds() {
+            // Create background buildings for Ankara
+            for (let i = 0; i < 50; i++) {
+                const height = 80 + Math.random() * 120;
+                backgroundElements.push({
+                    x: i * 300,
+                    y: canvas.height - 40 - height,
+                    width: 60 + Math.random() * 100,
+                    height: height,
+                    color: '#2a2a5a',
+                    type: 'building',
+                    env: 0
+                });
+            }
+            
+            // Create trees for forest
+            for (let i = 0; i < 80; i++) {
+                const height = 60 + Math.random() * 80;
+                backgroundElements.push({
+                    x: 7000 + i * 250,
+                    y: canvas.height - 40 - height,
+                    width: 40 + Math.random() * 30,
+                    height: height,
+                    color: '#1a3a2a',
+                    type: 'tree',
+                    env: 2
+                });
+            }
+            
+            // Create mountains
+            for (let i = 0; i < 50; i++) {
+                const height = 100 + Math.random() * 150;
+                backgroundElements.push({
+                    x: 15000 + i * 350,
+                    y: canvas.height - 40 - height,
+                    width: 150 + Math.random() * 200,
+                    height: height,
+                    color: '#4a3a2a',
+                    type: 'mountain',
+                    env: 3
+                });
+            }
+            
+            // Create coastal elements
+            for (let i = 0; i < 60; i++) {
+                backgroundElements.push({
+                    x: 22000 + i * 300,
+                    y: canvas.height - 40,
+                    width: 20 + Math.random() * 40,
+                    height: 20 + Math.random() * 30,
+                    color: '#2a4a6a',
+                    type: 'wave',
+                    env: 4
+                });
+            }
+            
+            // Create moon
+            backgroundElements.push({
+                x: canvas.width / 2,
+                y: 80,
+                width: 80,
+                height: 80,
+                type: 'moon',
+                color: '#ffffff',
+                env: -1 // Appears in all environments
+            });
+        }
+        
+        // Create stars in the sky
+        function createStars() {
+            for (let i = 0; i < 200; i++) {
+                backgroundElements.push({
+                    x: Math.random() * levelLength,
+                    y: Math.random() * 150,
+                    width: 2 + Math.random() * 3,
+                    height: 2 + Math.random() * 3,
+                    type: 'star',
+                    color: '#ffffff',
+                    twinkle: Math.random() * Math.PI * 2,
+                    env: -1 // Appears in all environments
+                });
+            }
+        }
+        
+        // Update environment indicator
+        function updateEnvironmentIndicator() {
+            const env = gameState.currentEnvironment;
+            environmentName.textContent = gameState.environments[env].name;
+            environmentIcon.style.backgroundColor = gameState.environments[env].iconColor;
+        }
+        
+        // Draw pixel art scene for pause menu
+        function drawPauseScene() {
+            pauseCtx.clearRect(0, 0, pauseCanvas.width, pauseCanvas.height);
+            
+            // Draw night sky background
+            pauseCtx.fillStyle = '#0a0a2a';
+            pauseCtx.fillRect(0, 0, pauseCanvas.width, pauseCanvas.height);
+            
+            // Draw stars
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * pauseCanvas.width;
+                const y = Math.random() * 150;
+                const size = 1 + Math.random() * 2;
+                pauseCtx.fillStyle = '#ffffff';
+                pauseCtx.fillRect(x, y, size, size);
+            }
+            
+            // Draw moon
+            pauseCtx.fillStyle = '#f0f0f0';
+            pauseCtx.beginPath();
+            pauseCtx.arc(pauseCanvas.width - 100, 80, 40, 0, Math.PI * 2);
+            pauseCtx.fill();
+            
+            // Draw moon craters
+            pauseCtx.fillStyle = '#cccccc';
+            pauseCtx.beginPath();
+            pauseCtx.arc(pauseCanvas.width - 120, 70, 8, 0, Math.PI * 2);
+            pauseCtx.fill();
+            pauseCtx.beginPath();
+            pauseCtx.arc(pauseCanvas.width - 90, 90, 6, 0, Math.PI * 2);
+            pauseCtx.fill();
+            pauseCtx.beginPath();
+            pauseCtx.arc(pauseCanvas.width - 110, 100, 10, 0, Math.PI * 2);
+            pauseCtx.fill();
+            
+            // Draw window frame
+            pauseCtx.fillStyle = '#3a2a1a';
+            pauseCtx.fillRect(100, 100, 300, 250);
+            
+            // Draw window interior
+            pauseCtx.fillStyle = '#1a1a2a';
+            pauseCtx.fillRect(110, 110, 280, 230);
+            
+            // Draw window sill
+            pauseCtx.fillStyle = '#5a4a3a';
+            pauseCtx.fillRect(90, 350, 320, 20);
+            
+            // Draw sleeping cat on window sill
+            // Cat body (curled up)
+            pauseCtx.fillStyle = '#000000';
+            pauseCtx.beginPath();
+            pauseCtx.arc(250, 330, 25, 0, Math.PI * 2);
+            pauseCtx.fill();
+            
+            // Cat ears
+            pauseCtx.beginPath();
+            pauseCtx.moveTo(240, 310);
+            pauseCtx.lineTo(230, 300);
+            pauseCtx.lineTo(245, 310);
+            pauseCtx.closePath();
+            pauseCtx.fill();
+            
+            pauseCtx.beginPath();
+            pauseCtx.moveTo(260, 310);
+            pauseCtx.lineTo(270, 300);
+            pauseCtx.lineTo(255, 310);
+            pauseCtx.closePath();
+            pauseCtx.fill();
+            
+            // Cat tail (curled)
+            pauseCtx.strokeStyle = '#000000';
+            pauseCtx.lineWidth = 6;
+            pauseCtx.beginPath();
+            pauseCtx.arc(280, 340, 15, 0.5 * Math.PI, 1.5 * Math.PI);
+            pauseCtx.stroke();
+            
+            // Closed eyes (sleeping)
+            pauseCtx.strokeStyle = '#ffffff';
+            pauseCtx.lineWidth = 3;
+            pauseCtx.beginPath();
+            pauseCtx.arc(240, 325, 3, 0, Math.PI);
+            pauseCtx.stroke();
+            pauseCtx.beginPath();
+            pauseCtx.arc(260, 325, 3, 0, Math.PI);
+            pauseCtx.stroke();
+            
+            // Draw Zzz bubble
+            pauseCtx.fillStyle = 'rgba(255, 255, 200, 0.8)';
+            pauseCtx.beginPath();
+            pauseCtx.arc(220, 290, 15, 0, Math.PI * 2);
+            pauseCtx.fill();
+            
+            pauseCtx.fillStyle = '#000000';
+            pauseCtx.font = 'bold 12px Arial';
+            pauseCtx.textAlign = 'center';
+            pauseCtx.fillText('Zzz', 220, 295);
+            
+            // Draw cityscape in window
+            for (let i = 0; i < 8; i++) {
+                const buildingX = 120 + i * 35;
+                const buildingHeight = 50 + Math.random() * 80;
+                pauseCtx.fillStyle = '#2a2a4a';
+                pauseCtx.fillRect(buildingX, 340 - buildingHeight, 25, buildingHeight);
+                
+                // Add windows to building
+                pauseCtx.fillStyle = Math.random() > 0.7 ? '#ffff00' : '#444466';
+                for (let wy = 0; wy < 4; wy++) {
+                    for (let wx = 0; wx < 2; wx++) {
+                        if (buildingHeight > 60) {
+                            pauseCtx.fillRect(buildingX + 5 + wx * 8, 340 - buildingHeight + 10 + wy * 12, 5, 8);
+                        }
+                    }
+                }
+            }
+            
+            // Draw game title in pixel font style
+            pauseCtx.fillStyle = '#6b4eff';
+            pauseCtx.font = 'bold 36px "Courier New", monospace';
+            pauseCtx.textAlign = 'center';
+            pauseCtx.fillText('TRUE NIGHT', pauseCanvas.width / 2, 80);
+            
+            pauseCtx.fillStyle = '#00ffcc';
+            pauseCtx.font = 'bold 18px "Courier New", monospace';
+            pauseCtx.fillText('PAUSED', pauseCanvas.width / 2, 420);
+        }
+        
+        // Game loop
+        function gameLoop(timestamp) {
+            if (!gameState.running || gameState.paused) return;
+            
+            // Clear canvas with environment-specific color
+            const envColor = gameState.environments[gameState.currentEnvironment].color;
+            ctx.fillStyle = envColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw night sky gradient (darker than environment)
+            drawSky();
+            
+            // Update game time
+            gameState.gameTime += 1/60;
+            
+            // Update distance (50 seconds = 1km, so 1px = 0.033km)
+            gameState.distance = Math.min(gameState.maxDistance, (scrollX / 30));
+            
+            // Update current environment based on distance
+            const envProgress = gameState.distance / gameState.maxDistance;
+            const newEnv = Math.min(
+                Math.floor(envProgress * gameState.environments.length),
+                gameState.environments.length - 1
+            );
+            
+            if (newEnv !== gameState.currentEnvironment) {
+                gameState.currentEnvironment = newEnv;
+                updateEnvironmentIndicator();
+            }
+            
+            // Update destruction mode timer
+            if (gameState.destructionMode) {
+                gameState.destructionTime -= 1/60;
+                player.glowing = true;
+                player.glowPhase += 0.2;
+                
+                // Update power-up indicator
+                const timeLeft = Math.max(0, gameState.destructionTime);
+                powerUpText.textContent = `DESTRUCTION MODE: ${timeLeft.toFixed(1)}s`;
+                powerUpIndicator.style.display = 'flex';
+                
+                // End destruction mode when timer runs out
+                if (gameState.destructionTime <= 0) {
+                    gameState.destructionMode = false;
+                    player.glowing = false;
+                    powerUpIndicator.style.display = 'none';
+                }
+            }
+            
+            // Handle input and check for idle time
+            handleInput();
+            
+            // Update physics (or death animation if player died)
+            if (gameState.died) {
+                updateDeathAnimation();
+            } else {
+                updatePhysics();
+            }
+            
+            // Update collectibles
+            updateCollectibles();
+            
+            // Check collisions (unless player is dead)
+            if (!gameState.died) {
+                checkCollisions();
+            }
+            
+            // Draw everything
+            drawBackground();
+            drawPlatforms();
+            drawObstacles();
+            drawCollectibles();
+            drawSigns();
+            
+            // Draw player (or death animation)
+            if (gameState.died) {
+                drawDeathAnimation();
+            } else {
+                drawPlayer();
+            }
+            
+            // Draw distance progress
+            drawDistanceProgress();
+            
+            // Update UI
+            updateUI();
+            
+            // Check for sleep/idle
+            checkIdleStatus();
+            
+            // Check game over conditions
+            if (gameState.lives <= 0 && !gameState.died) {
+                startDeathAnimation();
+            }
+            
+            // Check if reached Istanbul (end of level)
+            if (scrollX > levelLength - 500) {
+                winGame();
+                return;
+            }
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Draw night sky
+        function drawSky() {
+            // Dark blue gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0a0a2a');
+            gradient.addColorStop(1, '#1a1a3a');
+            ctx.fillStyle = gradient;
+            ctx.globalAlpha = 0.7;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1.0;
+        }
+        
+        // Draw background elements
+        function drawBackground() {
+            backgroundElements.forEach(element => {
+                // Only draw elements for current environment (or elements that appear in all)
+                if (element.env !== -1 && element.env !== gameState.currentEnvironment) return;
+                
+                // Only draw elements that are in view
+                if (element.x - scrollX * 0.5 < canvas.width && element.x - scrollX * 0.5 + element.width > 0) {
+                    ctx.fillStyle = element.color;
+                    
+                    if (element.type === 'moon') {
+                        // Draw moon
+                        const gradient = ctx.createRadialGradient(
+                            element.x - scrollX * 0.1, element.y,
+                            0,
+                            element.x - scrollX * 0.1, element.y,
+                            element.width / 2
+                        );
+                        gradient.addColorStop(0, '#ffffff');
+                        gradient.addColorStop(0.7, '#cccccc');
+                        gradient.addColorStop(1, '#888888');
+                        
+                        ctx.fillStyle = gradient;
+                        ctx.beginPath();
+                        ctx.arc(element.x - scrollX * 0.1, element.y, element.width / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Moon glow
+                        ctx.shadowColor = 'rgba(255, 255, 200, 0.5)';
+                        ctx.shadowBlur = 30;
+                        ctx.beginPath();
+                        ctx.arc(element.x - scrollX * 0.1, element.y, element.width / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    } 
+                    else if (element.type === 'star') {
+                        // Draw twinkling star
+                        element.twinkle += 0.1;
+                        const alpha = 0.5 + 0.5 * Math.sin(element.twinkle);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                        ctx.fillRect(
+                            element.x - scrollX * 0.05,
+                            element.y,
+                            element.width,
+                            element.height
+                        );
+                    }
+                    else if (element.type === 'tree') {
+                        // Draw tree trunk
+                        ctx.fillRect(
+                            element.x - scrollX * 0.3,
+                            element.y + element.height * 0.7,
+                            element.width,
+                            element.height * 0.3
+                        );
+                        
+                        // Draw tree foliage
+                        ctx.fillStyle = '#228822';
+                        ctx.beginPath();
+                        ctx.arc(
+                            element.x - scrollX * 0.3 + element.width / 2,
+                            element.y + element.height * 0.4,
+                            element.width * 0.8,
+                            0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else if (element.type === 'mountain') {
+                        // Draw mountain triangle
+                        ctx.beginPath();
+                        ctx.moveTo(element.x - scrollX * 0.3, element.y + element.height);
+                        ctx.lineTo(element.x - scrollX * 0.3 + element.width / 2, element.y);
+                        ctx.lineTo(element.x - scrollX * 0.3 + element.width, element.y + element.height);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    else if (element.type === 'wave') {
+                        // Draw wave
+                        ctx.beginPath();
+                        ctx.ellipse(
+                            element.x - scrollX * 0.3 + element.width / 2,
+                            element.y + element.height / 2,
+                            element.width / 2,
+                            element.height / 2,
+                            0, 0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else {
+                        // Draw building
+                        ctx.fillRect(
+                            element.x - scrollX * 0.3,
+                            element.y,
+                            element.width,
+                            element.height
+                        );
+                        
+                        // Add windows to buildings
+                        if (element.height > 60) {
+                            ctx.fillStyle = '#ffff00';
+                            const windowSize = 8;
+                            const windowSpacing = 15;
+                            
+                            for (let wx = 5; wx < element.width - windowSize; wx += windowSpacing) {
+                                for (let wy = 10; wy < element.height - windowSize; wy += windowSpacing) {
+                                    if (Math.random() > 0.3) { // Some windows are off
+                                        ctx.fillRect(
+                                            element.x - scrollX * 0.3 + wx,
+                                            element.y + wy,
+                                            windowSize,
+                                            windowSize
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Draw platforms
+        function drawPlatforms() {
+            platforms.forEach(platform => {
+                // Only draw platforms in view
+                if (platform.x - scrollX < canvas.width && platform.x - scrollX + platform.width > 0) {
+                    // Platform base
+                    ctx.fillStyle = platform.color;
+                    ctx.fillRect(
+                        platform.x - scrollX,
+                        platform.y,
+                        platform.width,
+                        platform.height
+                    );
+                    
+                    // Platform top (grass/dirt effect)
+                    ctx.fillStyle = platform.grassColor || '#44aa44';
+                    ctx.fillRect(
+                        platform.x - scrollX,
+                        platform.y,
+                        platform.width,
+                        5
+                    );
+                    
+                    // Platform texture
+                    ctx.fillStyle = platform.color === '#333' ? '#226622' : 
+                                   platform.color === '#554433' ? '#443322' :
+                                   platform.color === '#443322' ? '#332211' :
+                                   platform.color === '#665544' ? '#554433' :
+                                   platform.color === '#334455' ? '#223344' :
+                                   platform.color === '#554466' ? '#443355' : '#444';
+                    
+                    for (let i = 0; i < platform.width; i += 10) {
+                        ctx.fillRect(
+                            platform.x - scrollX + i,
+                            platform.y + 5,
+                            5,
+                            platform.height - 5
+                        );
+                    }
+                }
+            });
+        }
+        
+        // Draw obstacles
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                if (obstacle.x - scrollX < canvas.width && obstacle.x - scrollX + obstacle.width > 0) {
+                    // Skip if destroyed
+                    if (obstacle.destroyed) return;
+                    
+                    // Obstacle body
+                    ctx.fillStyle = obstacle.color;
+                    
+                    if (obstacle.type === 'car') {
+                        // Draw car
+                        ctx.fillRect(
+                            obstacle.x - scrollX,
+                            obstacle.y,
+                            obstacle.width,
+                            obstacle.height
+                        );
+                        
+                        // Car windows
+                        ctx.fillStyle = '#aaddff';
+                        ctx.fillRect(
+                            obstacle.x - scrollX + 5,
+                            obstacle.y + 5,
+                            obstacle.width - 10,
+                            15
+                        );
+                        
+                        // Car wheels
+                        ctx.fillStyle = '#333333';
+                        ctx.beginPath();
+                        ctx.arc(
+                            obstacle.x - scrollX + 8,
+                            obstacle.y + obstacle.height,
+                            5, 0, Math.PI * 2
+                        );
+                        ctx.arc(
+                            obstacle.x - scrollX + obstacle.width - 8,
+                            obstacle.y + obstacle.height,
+                            5, 0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else if (obstacle.type === 'tree') {
+                        // Draw tree stump
+                        ctx.fillRect(
+                            obstacle.x - scrollX,
+                            obstacle.y,
+                            obstacle.width,
+                            obstacle.height
+                        );
+                        
+                        // Draw tree top
+                        ctx.fillStyle = '#228822';
+                        ctx.beginPath();
+                        ctx.arc(
+                            obstacle.x - scrollX + obstacle.width / 2,
+                            obstacle.y,
+                            obstacle.width * 1.2,
+                            0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else if (obstacle.type === 'rock') {
+                        // Draw rock
+                        ctx.beginPath();
+                        ctx.arc(
+                            obstacle.x - scrollX + obstacle.width / 2,
+                            obstacle.y + obstacle.height / 2,
+                            obstacle.width / 2,
+                            0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else if (obstacle.type === 'buoy') {
+                        // Draw buoy
+                        ctx.beginPath();
+                        ctx.arc(
+                            obstacle.x - scrollX + obstacle.width / 2,
+                            obstacle.y + obstacle.height / 2,
+                            obstacle.width / 2,
+                            0, Math.PI * 2
+                        );
+                        ctx.fill();
+                        
+                        // Buoy stripe
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(
+                            obstacle.x - scrollX + 5,
+                            obstacle.y + obstacle.height / 2 - 2,
+                            obstacle.width - 10,
+                            4
+                        );
+                    }
+                    else if (obstacle.type === 'lamp') {
+                        // Draw lamp post
+                        ctx.fillRect(
+                            obstacle.x - scrollX + obstacle.width / 2 - 5,
+                            obstacle.y,
+                            10,
+                            obstacle.height
+                        );
+                        
+                        // Lamp top
+                        ctx.fillStyle = '#ffffaa';
+                        ctx.beginPath();
+                        ctx.arc(
+                            obstacle.x - scrollX + obstacle.width / 2,
+                            obstacle.y,
+                            15,
+                            0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                    else {
+                        // Default obstacle (spike)
+                        ctx.fillRect(
+                            obstacle.x - scrollX,
+                            obstacle.y,
+                            obstacle.width,
+                            obstacle.height
+                        );
+                        
+                        // Spike tip
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x - scrollX + obstacle.width / 2, obstacle.y - 10);
+                        ctx.lineTo(obstacle.x - scrollX, obstacle.y);
+                        ctx.lineTo(obstacle.x - scrollX + obstacle.width, obstacle.y);
+                        ctx.closePath();
+                        ctx.fillStyle = '#ff0000';
+                        ctx.fill();
+                    }
+                    
+                    // Danger symbol for non-car obstacles (if not in destruction mode)
+                    if (obstacle.type !== 'car' && !gameState.destructionMode) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 12px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(
+                            '!',
+                            obstacle.x - scrollX + obstacle.width / 2,
+                            obstacle.y + obstacle.height / 2 + 4
+                        );
+                    }
+                }
+            });
+        }
+        
+        // Draw collectibles
+        function drawCollectibles() {
+            collectibles.forEach(star => {
+                if (!star.collected && star.x - scrollX < canvas.width && star.x - scrollX + star.size > 0) {
+                    // Update pulse animation
+                    star.pulse += 0.1;
+                    const pulseSize = star.size + Math.sin(star.pulse) * 2;
+                    
+                    // Draw star with glow
+                    ctx.shadowColor = star.color;
+                    ctx.shadowBlur = 10;
+                    
+                    // Star body
+                    ctx.fillStyle = star.color;
+                    ctx.beginPath();
+                    
+                    // Draw 5-point star
+                    const spikes = 5;
+                    const outerRadius = pulseSize;
+                    const innerRadius = pulseSize / 2;
+                    const centerX = star.x - scrollX + star.size / 2;
+                    const centerY = star.y + star.size / 2;
+                    
+                    for (let i = 0; i < spikes * 2; i++) {
+                        const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                        const angle = (i * Math.PI) / spikes;
+                        const x = centerX + Math.cos(angle) * radius;
+                        const y = centerY + Math.sin(angle) * radius;
+                        
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                    
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    // Star center
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, pulseSize / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        
+        // Draw signs
+        function drawSigns() {
+            signs.forEach(sign => {
+                if (sign.x - scrollX < canvas.width && sign.x - scrollX > 0) {
+                    // Draw sign post
+                    ctx.fillStyle = '#ffcc00';
+                    ctx.fillRect(
+                        sign.x - scrollX - 2,
+                        canvas.height - 40,
+                        4,
+                        40
+                    );
+                    
+                    // Draw sign board
+                    ctx.fillStyle = sign.color || '#ffcc00';
+                    ctx.fillRect(
+                        sign.x - scrollX - (sign.small ? 30 : 60),
+                        canvas.height - 80,
+                        sign.small ? 60 : 120,
+                        40
+                    );
+                    
+                    // Draw sign text
+                    ctx.fillStyle = '#000000';
+                    ctx.font = sign.small ? 'bold 10px Arial' : 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    
+                    const lines = sign.text.split('\n');
+                    lines.forEach((line, index) => {
+                        ctx.fillText(
+                            line,
+                            sign.x - scrollX,
+                            canvas.height - 65 + index * (sign.small ? 10 : 12)
+                        );
+                    });
+                }
+            });
+        }
+        
+        // Draw player (True Night the black cat) with sleep animation and destruction mode
+        function drawPlayer() {
+            if (player.sleeping) {
+                drawSleepingCat();
+                return;
+            }
+            
+            // Draw glow effect if in destruction mode
+            if (player.glowing) {
+                ctx.shadowColor = '#ff00ff';
+                ctx.shadowBlur = 15 + Math.sin(player.glowPhase) * 5;
+            }
+            
+            // Draw shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(
+                player.x - scrollX + player.width / 2,
+                player.y + player.height + 2,
+                player.width / 2,
+                player.height / 6,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Draw cat body
+            ctx.fillStyle = player.glowing ? '#ff00ff' : '#000000';
+            ctx.fillRect(
+                player.x - scrollX,
+                player.y,
+                player.width,
+                player.height
+            );
+            
+            // Draw cat ears
+            ctx.fillStyle = player.glowing ? '#ff88ff' : '#000000';
+            ctx.beginPath();
+            ctx.moveTo(player.x - scrollX, player.y);
+            ctx.lineTo(player.x - scrollX - 5, player.y - 10);
+            ctx.lineTo(player.x - scrollX + 5, player.y - 3);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(player.x - scrollX + player.width, player.y);
+            ctx.lineTo(player.x - scrollX + player.width + 5, player.y - 10);
+            ctx.lineTo(player.x - scrollX + player.width - 5, player.y - 3);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw cat tail
+            ctx.strokeStyle = player.glowing ? '#ff88ff' : '#000000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(player.x - scrollX + (player.facingRight ? 0 : player.width), player.y + player.height - 5);
+            
+            // Curved tail
+            const tailWave = Math.sin(gameState.gameTime * 5) * 2;
+            for (let i = 1; i <= 5; i++) {
+                const tailX = player.x - scrollX + (player.facingRight ? -i * 4 : player.width + i * 4);
+                const tailY = player.y + player.height - 5 - i * 3 + tailWave;
+                ctx.lineTo(tailX, tailY);
+            }
+            ctx.stroke();
+            
+            // Draw cat eyes (glow in the dark, different color in destruction mode)
+            const eyeY = player.y + 5;
+            const leftEyeX = player.x - scrollX + 4;
+            const rightEyeX = player.x - scrollX + player.width - 4;
+            
+            // Eye glow
+            ctx.fillStyle = player.sleeping ? '#666666' : (player.glowing ? '#ffffff' : '#00ffff');
+            ctx.beginPath();
+            ctx.arc(leftEyeX, eyeY, 3, 0, Math.PI * 2);
+            ctx.arc(rightEyeX, eyeY, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Eye pupils (closed if sleeping)
+            if (!player.sleeping) {
+                ctx.fillStyle = '#000000';
+                const lookDirection = player.facingRight ? 1 : -1;
+                ctx.beginPath();
+                ctx.arc(leftEyeX + lookDirection, eyeY, 1.5, 0, Math.PI * 2);
+                ctx.arc(rightEyeX + lookDirection, eyeY, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw paws when moving
+            if ((Math.abs(player.velocityX) > 0.5 || !player.grounded) && !player.sleeping) {
+                ctx.fillStyle = player.glowing ? '#ff88ff' : '#333333';
+                const pawOffset = Math.sin(gameState.gameTime * 10) * 2;
+                
+                // Front paw
+                ctx.fillRect(
+                    player.x - scrollX + (player.facingRight ? player.width - 3 : 0),
+                    player.y + player.height - 5 + pawOffset,
+                    3,
+                    5
+                );
+                
+                // Back paw
+                ctx.fillRect(
+                    player.x - scrollX + (player.facingRight ? 0 : player.width - 3),
+                    player.y + player.height - 5 - pawOffset,
+                    3,
+                    5
+                );
+            }
+            
+            // Reset shadow if in destruction mode
+            if (player.glowing) {
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Draw sleeping cat
+        function drawSleepingCat() {
+            player.sleepFrame += 0.1;
+            
+            // Draw shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(
+                player.x - scrollX + player.width / 2,
+                player.y + player.height + 2,
+                player.width / 2,
+                player.height / 6,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Draw curled up sleeping cat body
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.ellipse(
+                player.x - scrollX + player.width / 2,
+                player.y + player.height / 2,
+                player.width / 2,
+                player.height / 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Draw Zzz bubble
+            const bubbleY = player.y - 20 + Math.sin(player.sleepFrame) * 2;
+            
+            // Bubble
+            ctx.fillStyle = 'rgba(255, 255, 200, 0.8)';
+            ctx.beginPath();
+            ctx.arc(player.x - scrollX + player.width / 2, bubbleY, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Zzz text
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Zzz', player.x - scrollX + player.width / 2, bubbleY + 3);
+            
+            // Closed eyes
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(player.x - scrollX + 3, player.y + 6);
+            ctx.lineTo(player.x - scrollX + 9, player.y + 6);
+            ctx.moveTo(player.x - scrollX + player.width - 9, player.y + 6);
+            ctx.lineTo(player.x - scrollX + player.width - 3, player.y + 6);
+            ctx.stroke();
+        }
+        
+        // Start death animation (Sonic-style)
+        function startDeathAnimation() {
+            gameState.died = true;
+            gameState.deathAnimation = 0;
+            gameState.deathJump = -15; // Strong initial jump
+            player.velocityY = gameState.deathJump;
+            player.grounded = false;
+        }
+        
+        // Update death animation
+        function updateDeathAnimation() {
+            gameState.deathAnimation += 1/60;
+            
+            // Apply gravity
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+            
+            // Keep moving forward slightly
+            player.x += 2;
+            
+            // Camera follows
+            const targetScrollX = player.x - canvas.width / 3;
+            if (player.x > canvas.width / 3) {
+                scrollX += (targetScrollX - scrollX) * 0.1;
+            }
+            
+            // Check if fell off bottom
+            if (player.y > canvas.height + 100) {
+                gameState.lives--;
+                if (gameState.lives <= 0) {
+                    endGame();
+                } else {
+                    // Reset player
+                    gameState.died = false;
+                    resetPlayer();
+                }
+            }
+        }
+        
+        // Draw death animation
+        function drawDeathAnimation() {
+            // Draw spinning cat (Sonic-style death)
+            ctx.save();
+            ctx.translate(player.x - scrollX + player.width / 2, player.y + player.height / 2);
+            ctx.rotate(gameState.deathAnimation * 10);
+            
+            // Draw cat body (rotated)
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-player.width / 2, -player.height / 2, player.width, player.height);
+            
+            // Draw distressed eyes
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(-3, -2, 2, 0, Math.PI * 2);
+            ctx.arc(3, -2, 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // Draw stars around dying cat
+            for (let i = 0; i < 5; i++) {
+                const angle = gameState.deathAnimation * 5 + (i * Math.PI * 2 / 5);
+                const radius = 30;
+                const starX = player.x - scrollX + player.width / 2 + Math.cos(angle) * radius;
+                const starY = player.y + player.height / 2 + Math.sin(angle) * radius;
+                
+                ctx.fillStyle = '#ffff00';
+                ctx.beginPath();
+                ctx.arc(starX, starY, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Draw distance progress
+        function drawDistanceProgress() {
+            const progress = (gameState.distance / gameState.maxDistance) * 100;
+            document.getElementById('distanceProgress').style.width = `${progress}%`;
+        }
+        
+        // Handle keyboard input and track idle time
+        const keys = {};
+        let lastKeyTime = Date.now();
+        
+        function handleInput() {
+            const currentTime = Date.now();
+            
+            // Check if any key is pressed
+            let anyKeyPressed = false;
+            for (const key in keys) {
+                if (keys[key]) {
+                    anyKeyPressed = true;
+                    lastKeyTime = currentTime;
+                    
+                    // Wake up if sleeping
+                    if (player.sleeping) {
+                        player.sleeping = false;
+                        sleepIndicator.style.display = 'none';
+                    }
+                }
+            }
+            
+            // NEW: Activate destruction mode when Ä key is pressed
+            if (keys['ä'] || keys['Ä'] || keys['"'] || keys[':']) {
+                // Note: "Ä" key might be detected as different keys on different keyboards
+                // We check for multiple possibilities
+                if (!gameState.destructionMode) {
+                    gameState.destructionMode = true;
+                    gameState.destructionTime = 8; // 8 seconds
+                }
+            }
+            
+            // If player is sleeping, don't process movement
+            if (player.sleeping || gameState.died) return;
+            
+            // Horizontal movement
+            player.velocityX = 0;
+            
+            if (keys['ArrowLeft'] || keys['a']) {
+                player.velocityX = -player.speed;
+                player.facingRight = false;
+            }
+            if (keys['ArrowRight'] || keys['d']) {
+                player.velocityX = player.speed;
+                player.facingRight = true;
+            }
+            
+            // Jump
+            if ((keys[' '] || keys['ArrowUp'] || keys['w']) && player.grounded) {
+                player.velocityY = player.jumpForce;
+                player.grounded = false;
+            }
+            
+            // Camera follows player
+            const targetScrollX = player.x - canvas.width / 3;
+            if (player.x > canvas.width / 3) {
+                scrollX += (targetScrollX - scrollX) * 0.1;
+            }
+            
+            // Keep scroll within bounds
+            scrollX = Math.max(0, Math.min(scrollX, levelLength - canvas.width));
+        }
+        
+        // Check idle status for sleep animation
+        function checkIdleStatus() {
+            const currentTime = Date.now();
+            const idleSeconds = (currentTime - lastKeyTime) / 1000;
+            
+            if (idleSeconds > 10 && !player.sleeping && !gameState.died && player.grounded) {
+                player.sleeping = true;
+                sleepIndicator.style.display = 'block';
+            }
+            
+            // Update idle time in game state for UI
+            gameState.idleTime = idleSeconds;
+        }
+        
+        // Update physics with weaker gravity
+        function updatePhysics() {
+            // Apply weaker gravity
+            player.velocityY += player.gravity;
+            
+            // Cap fall speed
+            if (player.velocityY > 10) player.velocityY = 10;
+            
+            // Update position
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+            
+            // Keep player in bounds horizontally
+            if (player.x < 50) {
+                player.x = 50;
+            }
+            
+            // Check if player fell off the bottom
+            if (player.y > canvas.height && !gameState.died) {
+                loseLife();
+                resetPlayer();
+            }
+            
+            // Reset grounded state
+            player.grounded = false;
+            
+            // Check platform collisions
+            platforms.forEach(platform => {
+                if (player.x < platform.x + platform.width &&
+                    player.x + player.width > platform.x &&
+                    player.y < platform.y + platform.height &&
+                    player.y + player.height > platform.y) {
+                    
+                    // Top collision
+                    if (player.velocityY > 0 && player.y + player.height - player.velocityY <= platform.y) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.grounded = true;
+                    }
+                    // Bottom collision
+                    else if (player.velocityY < 0) {
+                        player.y = platform.y + platform.height;
+                        player.velocityY = 0;
+                    }
+                    // Side collision
+                    else {
+                        if (player.velocityX > 0) {
+                            player.x = platform.x - player.width;
+                        } else if (player.velocityX < 0) {
+                            player.x = platform.x + platform.width;
+                        }
+                        player.velocityX = 0;
+                    }
+                }
+            });
+        }
+        
+        // Update collectibles
+        function updateCollectibles() {
+            collectibles.forEach(star => {
+                if (!star.collected) {
+                    // Check collision with player
+                    if (player.x < star.x + star.size &&
+                        player.x + player.width > star.x &&
+                        player.y < star.y + star.size &&
+                        player.y + player.height > star.y) {
+                        
+                        star.collected = true;
+                        gameState.stars++;
+                        gameState.score += 100;
+                        
+                        // Speed boost if enough stars collected
+                        if (gameState.stars % 10 === 0) {
+                            gameState.speed += 0.2;
+                            player.speed = 3 + gameState.speed;
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Check collisions with obstacles
+        function checkCollisions() {
+            obstacles.forEach(obstacle => {
+                if (!obstacle.destroyed && 
+                    player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < obstacle.y + obstacle.height &&
+                    player.y + player.height > obstacle.y) {
+                    
+                    // NEW: If in destruction mode, destroy the obstacle instead of losing life
+                    if (gameState.destructionMode && obstacle.destroyable) {
+                        obstacle.destroyed = true;
+                        gameState.obstaclesDestroyed++;
+                        
+                        // Add score for destroying obstacle
+                        gameState.score += 50;
+                        
+                        // Create destruction effect
+                        createDestructionEffect(obstacle);
+                    } else {
+                        // Player hit obstacle (normal mode)
+                        loseLife();
+                    }
+                }
+            });
+        }
+        
+        // Create destruction effect when obstacle is destroyed
+        function createDestructionEffect(obstacle) {
+            // Create particle effect
+            for (let i = 0; i < 8; i++) {
+                const particle = {
+                    x: obstacle.x + obstacle.width / 2,
+                    y: obstacle.y + obstacle.height / 2,
+                    size: 2 + Math.random() * 4,
+                    color: obstacle.color,
+                    velocityX: (Math.random() - 0.5) * 8,
+                    velocityY: (Math.random() - 0.5) * 8,
+                    life: 1.0
+                };
+                
+                // Add particle to temporary effects array (would need to implement)
+                // For simplicity, we'll just update the UI
+            }
+        }
+        
+        // Reset player position after death
+        function resetPlayer() {
+            // Position player a bit back from where they died
+            player.x = Math.max(50, scrollX - 100);
+            player.y = 200;
+            player.velocityX = 0;
+            player.velocityY = 0;
+            player.grounded = false;
+            player.sleeping = false;
+            player.glowing = false;
+            sleepIndicator.style.display = 'none';
+            lastKeyTime = Date.now();
+        }
+        
+        // Lose a life
+        function loseLife() {
+            gameState.lives--;
+            
+            if (gameState.lives <= 0) {
+                startDeathAnimation();
+            } else {
+                resetPlayer();
+            }
+            
+            updateUI();
+        }
+        
+        // End game (lose)
+        function endGame() {
+            gameState.running = false;
+            gameState.gameOver = true;
+            
+            // Update final stats
+            document.getElementById('gameOverTitle').textContent = 'JOURNEY ENDED';
+            document.getElementById('gameOverTitle').style.color = '#ff3366';
+            document.getElementById('finalDistance').textContent = `${Math.floor(gameState.distance)}km`;
+            document.getElementById('finalStars').textContent = `${gameState.stars}`;
+            document.getElementById('finalTime').textContent = `${Math.floor(gameState.gameTime)}s`;
+            document.getElementById('finalDestroyed').textContent = `${gameState.obstaclesDestroyed}`;
+            document.getElementById('finalEnvironments').textContent = `${gameState.currentEnvironment + 1}/6`;
+            
+            // Show game over screen
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        // Win game
+        function winGame() {
+            gameState.running = false;
+            gameState.gameOver = true;
+            
+            // Update UI for win
+            document.getElementById('gameOverTitle').textContent = 'JOURNEY COMPLETE!';
+            document.getElementById('gameOverTitle').style.color = '#00ffcc';
+            document.querySelector('.game-over-stats').style.borderColor = '#00ffcc';
+            
+            // Update final stats
+            document.getElementById('finalDistance').textContent = `${gameState.maxDistance}km`;
+            document.getElementById('finalStars').textContent = `${gameState.stars}`;
+            document.getElementById('finalTime').textContent = `${Math.floor(gameState.gameTime)}s`;
+            document.getElementById('finalDestroyed').textContent = `${gameState.obstaclesDestroyed}`;
+            document.getElementById('finalEnvironments').textContent = '6/6';
+            
+            // Show game over screen (but as win screen)
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        // Update UI elements
+        function updateUI() {
+            document.getElementById('distanceValue').textContent = `${Math.floor(gameState.distance)}km`;
+            document.getElementById('livesValue').textContent = gameState.lives;
+            document.getElementById('starsValue').textContent = `${gameState.stars}/${gameState.maxStars}`;
+            
+            if (gameState.speed >= 1.5) {
+                document.getElementById('speedValue').textContent = 'Fast';
+                document.getElementById('speedValue').style.color = '#ffcc00';
+            } else {
+                document.getElementById('speedValue').textContent = 'Normal';
+                document.getElementById('speedValue').style.color = '#00ffcc';
+            }
+        }
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            // Pause game
+            if (e.key === 'p' || e.key === 'P') {
+                if (gameState.running && !gameState.gameOver) {
+                    gameState.paused = !gameState.paused;
+                    pauseScreen.style.display = gameState.paused ? 'flex' : 'none';
+                    
+                    if (gameState.paused) {
+                        drawPauseScene();
+                    } else {
+                        requestAnimationFrame(gameLoop);
+                    }
+                }
+            }
+            
+            // Prevent spacebar from scrolling page
+            if (e.key === ' ') {
+                e.preventDefault();
+            }
+            
+            // Track last key press for idle detection
+            lastKeyTime = Date.now();
+            
+            // Wake up if sleeping
+            if (player.sleeping) {
+                player.sleeping = false;
+                sleepIndicator.style.display = 'none';
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        // Button event listeners
+        document.getElementById('startButton').addEventListener('click', initGame);
+        
+        document.getElementById('restartButton').addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            initGame();
+        });
+        
+        document.getElementById('menuButton').addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            gameStartScreen.style.display = 'flex';
+        });
+        
+        document.getElementById('resumeButton').addEventListener('click', () => {
+            gameState.paused = false;
+            pauseScreen.style.display = 'none';
+            requestAnimationFrame(gameLoop);
+        });
+        
+        document.getElementById('tutorialButton').addEventListener('click', () => {
+            pauseScreen.style.display = 'none';
+            tutorialScreen.style.display = 'flex';
+        });
+        
+        document.getElementById('exitButton').addEventListener('click', () => {
+            // Close the tab/window
+            if (confirm("Çıkmak ister misiniz?")) {
+                window.close();
+            }
+        });
+        
+        document.getElementById('closeTutorialButton').addEventListener('click', () => {
+            tutorialScreen.style.display = 'none';
+            pauseScreen.style.display = 'flex';
+            drawPauseScene();
+        });
+        
+        // Prevent right-click menu on canvas
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+        
+        // Initialize canvas size
+        function resizeCanvas() {
+            const container = gameContainer;
+            const maxWidth = 800;
+            const maxHeight = 450;
+            
+            const scale = Math.min(
+                container.clientWidth / maxWidth,
+                container.clientHeight / maxHeight
+            );
+            
+            canvas.style.width = `${maxWidth * scale}px`;
+            canvas.style.height = `${maxHeight * scale}px`;
+            pauseCanvas.style.width = `${maxWidth * scale}px`;
+            pauseCanvas.style.height = `${maxHeight * scale}px`;
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Initial resize
+        resizeCanvas();
+        
+        // Display start screen initially
+        gameStartScreen.style.display = 'flex';
+    </script>
+</body>
+</html>
