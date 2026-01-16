@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>True Night: Ankara to Istanbul - Enhanced</title>
+    <title>True Night: Ankara to Istanbul - Ultimate Enhanced Edition</title>
     <style>
         * {
             margin: 0;
@@ -33,30 +33,35 @@
         
         #gameCanvas {
             background: #000;
-            border: 4px solid #6b4eff;
+            border: 4px solid #ffcc00;
             border-radius: 4px;
-            box-shadow: 0 0 40px rgba(107, 78, 255, 0.5);
+            box-shadow: 0 0 40px rgba(255, 204, 0, 0.5);
         }
         
         .game-ui {
             position: absolute;
             top: 20px;
             left: 20px;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 15px;
-            border: 2px solid #6b4eff;
+            border: 2px solid #ffcc00;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 14px;
             line-height: 1.5;
             z-index: 10;
+            backdrop-filter: blur(5px);
+            min-width: 180px;
         }
         
         .ui-title {
-            color: #6b4eff;
+            color: #ffcc00;
             font-weight: bold;
-            margin-bottom: 5px;
-            font-size: 18px;
-            text-shadow: 0 0 5px #6b4eff;
+            margin-bottom: 8px;
+            font-size: 16px;
+            text-shadow: 0 0 5px #ffcc00;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+            padding-bottom: 5px;
         }
         
         .ui-value {
@@ -67,7 +72,13 @@
         .ui-section {
             margin-top: 10px;
             padding-top: 10px;
-            border-top: 1px solid #333;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ui-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
         }
         
         #gameStartScreen {
@@ -84,30 +95,44 @@
             z-index: 100;
             text-align: center;
             padding: 20px;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         
         .game-title {
-            font-size: 48px;
-            color: #6b4eff;
-            text-shadow: 0 0 10px #6b4eff;
-            margin-bottom: 10px;
+            font-size: 56px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px #ffcc00;
+            margin-bottom: 15px;
             letter-spacing: 2px;
             font-weight: bold;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ffcc00; }
+            to { text-shadow: 0 0 20px #ffaa00, 0 0 30px rgba(255, 170, 0, 0.5); }
         }
         
         .game-subtitle {
-            font-size: 24px;
+            font-size: 20px;
             color: #00ffcc;
             margin-bottom: 30px;
             text-shadow: 0 0 5px #00ffcc;
+            max-width: 600px;
+            line-height: 1.4;
         }
         
         .game-instructions {
             background: rgba(0, 0, 0, 0.7);
             padding: 20px;
-            border: 2px solid #6b4eff;
+            border: 2px solid #ffcc00;
             border-radius: 8px;
-            max-width: 500px;
+            max-width: 550px;
             margin-bottom: 30px;
         }
         
@@ -115,6 +140,15 @@
             color: #ffcc00;
             margin-bottom: 10px;
             font-size: 18px;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+            padding-bottom: 5px;
+        }
+        
+        .instruction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
         }
         
         .instruction-item {
@@ -127,18 +161,19 @@
         .key {
             background: #222;
             padding: 4px 10px;
-            border: 1px solid #6b4eff;
+            border: 1px solid #ffcc00;
             border-radius: 4px;
             font-weight: bold;
             min-width: 40px;
             text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
         
         .start-button {
-            background: linear-gradient(135deg, #6b4eff, #8a6eff);
-            color: white;
+            background: linear-gradient(135deg, #ffcc00, #ffaa00);
+            color: black;
             border: none;
-            padding: 15px 40px;
+            padding: 16px 45px;
             font-size: 20px;
             font-weight: bold;
             border-radius: 8px;
@@ -147,13 +182,36 @@
             margin-top: 20px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            box-shadow: 0 0 20px rgba(107, 78, 255, 0.5);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+            position: relative;
+            overflow: hidden;
         }
         
         .start-button:hover {
-            background: linear-gradient(135deg, #8a6eff, #6b4eff);
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(107, 78, 255, 0.7);
+            background: linear-gradient(135deg, #ffaa00, #ffcc00);
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.7);
+        }
+        
+        .start-button:active {
+            transform: translateY(1px);
+        }
+        
+        .start-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
         }
         
         #gameOverScreen {
@@ -162,13 +220,14 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.9);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             z-index: 100;
             text-align: center;
+            animation: fadeIn 0.5s ease;
         }
         
         .game-over-title {
@@ -180,12 +239,13 @@
         }
         
         .game-over-stats {
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.8);
             padding: 20px;
             border: 2px solid #ff3366;
             border-radius: 8px;
             margin-bottom: 30px;
-            min-width: 300px;
+            min-width: 350px;
+            backdrop-filter: blur(5px);
         }
         
         .stats-title {
@@ -198,8 +258,8 @@
             display: flex;
             justify-content: space-between;
             margin: 10px 0;
-            padding: 5px 0;
-            border-bottom: 1px solid #333;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
         }
         
         .stats-label {
@@ -217,7 +277,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.95);
             display: none;
             flex-direction: column;
             align-items: center;
@@ -239,6 +299,9 @@
         .pause-subtitle {
             color: #aaa;
             margin-bottom: 30px;
+            font-size: 18px;
+            max-width: 500px;
+            line-height: 1.5;
             position: relative;
             z-index: 2;
         }
@@ -253,8 +316,8 @@
         }
         
         .pause-button {
-            background: linear-gradient(135deg, #6b4eff, #8a6eff);
-            color: white;
+            background: linear-gradient(135deg, #ffcc00, #ffaa00);
+            color: black;
             border: none;
             padding: 15px 40px;
             font-size: 18px;
@@ -266,20 +329,30 @@
         }
         
         .pause-button:hover {
-            background: linear-gradient(135deg, #8a6eff, #6b4eff);
+            background: linear-gradient(135deg, #ffaa00, #ffcc00);
             transform: scale(1.05);
+        }
+        
+        #pauseCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
         }
         
         .distance-bar {
             position: absolute;
             top: 20px;
             right: 20px;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 15px;
             border: 2px solid #00ffcc;
             border-radius: 8px;
             width: 300px;
             z-index: 10;
+            backdrop-filter: blur(5px);
         }
         
         .distance-title {
@@ -288,22 +361,25 @@
             margin-bottom: 10px;
             text-align: center;
             font-size: 16px;
+            text-shadow: 0 0 5px #00ffcc;
         }
         
         .distance-track {
             height: 20px;
-            background: #222;
+            background: rgba(0, 0, 0, 0.7);
             border-radius: 10px;
             overflow: hidden;
             position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
         }
         
         .distance-progress {
             height: 100%;
-            background: linear-gradient(90deg, #00ffcc, #00cc99);
+            background: linear-gradient(90deg, #00ffcc, #00cc99, #0099cc);
             width: 0%;
-            transition: width 0.5s ease;
+            transition: width 0.3s ease;
             position: relative;
+            box-shadow: inset 0 0 10px rgba(0, 255, 204, 0.3);
         }
         
         .distance-labels {
@@ -311,15 +387,17 @@
             justify-content: space-between;
             margin-top: 5px;
             font-size: 12px;
-            color: #aaa;
+            color: #888;
         }
         
         .city-marker {
             position: absolute;
-            bottom: 30px;
+            bottom: 25px;
             color: #ffcc00;
-            font-size: 12px;
+            font-size: 11px;
             transform: translateX(-50%);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            white-space: nowrap;
         }
         
         .city-marker::after {
@@ -328,7 +406,7 @@
             top: -10px;
             left: 50%;
             width: 2px;
-            height: 10px;
+            height: 8px;
             background: #ffcc00;
             transform: translateX(-50%);
         }
@@ -343,20 +421,27 @@
         }
         
         .hud-item {
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 10px 15px;
-            border: 2px solid #6b4eff;
+            border: 2px solid #ffcc00;
             border-radius: 8px;
             display: flex;
             align-items: center;
             gap: 10px;
+            backdrop-filter: blur(5px);
         }
         
         .hud-icon {
             width: 24px;
             height: 24px;
-            background: #6b4eff;
+            background: #ffcc00;
             border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+            font-size: 12px;
         }
         
         .hud-text {
@@ -364,66 +449,11 @@
             font-weight: bold;
         }
         
-        .collectible {
-            position: absolute;
-            z-index: 5;
-        }
-        
-        .moon {
-            position: absolute;
-            top: 30px;
-            left: 50%;
-            width: 80px;
-            height: 80px;
-            background: radial-gradient(circle at 30% 30%, #fff 0%, #ccc 50%, #888 100%);
-            border-radius: 50%;
-            box-shadow: 0 0 40px rgba(255, 255, 200, 0.5);
-            z-index: 1;
-        }
-        
-        .stars {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-        
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-        }
-        
-        .sign {
-            position: absolute;
-            color: white;
-            font-weight: bold;
-            text-align: center;
-            z-index: 10;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 5px 10px;
-            border-radius: 4px;
-            border: 2px solid #ffcc00;
-            min-width: 120px;
-        }
-        
-        .sign-post {
-            position: absolute;
-            width: 4px;
-            height: 40px;
-            background: #ffcc00;
-            bottom: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        
         .environment-indicator {
             position: absolute;
             top: 80px;
             left: 20px;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 10px 15px;
             border: 2px solid #00ffcc;
             border-radius: 8px;
@@ -433,12 +463,15 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            backdrop-filter: blur(5px);
+            min-width: 200px;
         }
         
         .environment-icon {
             width: 20px;
             height: 20px;
             border-radius: 50%;
+            background: #00ffcc;
         }
         
         .sleep-indicator {
@@ -448,42 +481,64 @@
             transform: translate(-50%, -50%);
             color: #ffcc00;
             font-size: 24px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 30px;
             border-radius: 10px;
             border: 2px solid #ffcc00;
             z-index: 20;
             display: none;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
         }
         
         .power-up-indicator {
             position: absolute;
             top: 120px;
             left: 20px;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 10px 15px;
-            border: 2px solid #ff00ff;
+            border: 2px solid #00ff00;
             border-radius: 8px;
             font-weight: bold;
-            color: #ff00ff;
+            color: #00ff00;
             z-index: 10;
             display: none;
             align-items: center;
             gap: 10px;
+            backdrop-filter: blur(5px);
+            min-width: 220px;
         }
         
         .power-up-icon {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: #ff00ff;
+            background: #00ff00;
             animation: pulse 1s infinite;
         }
         
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
+        .combo-indicator {
+            position: absolute;
+            top: 170px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 8px 12px;
+            border: 2px solid #ff66cc;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #ff66cc;
+            z-index: 10;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
         }
         
         .tutorial-screen {
@@ -492,7 +547,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(0, 0, 0, 0.97);
             display: none;
             flex-direction: column;
             align-items: center;
@@ -503,13 +558,14 @@
         }
         
         .tutorial-content {
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.9);
             padding: 30px;
-            border: 2px solid #6b4eff;
+            border: 2px solid #ffcc00;
             border-radius: 8px;
-            max-width: 600px;
-            max-height: 80vh;
+            max-width: 700px;
+            max-height: 85vh;
             overflow-y: auto;
+            backdrop-filter: blur(10px);
         }
         
         .tutorial-section {
@@ -521,35 +577,183 @@
             color: #ffcc00;
             font-size: 20px;
             margin-bottom: 10px;
-            border-bottom: 1px solid #6b4eff;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
             padding-bottom: 5px;
         }
         
-        .tutorial-image {
-            width: 100%;
-            height: 120px;
-            background: #1a1a3a;
-            border: 2px solid #6b4eff;
-            border-radius: 8px;
-            margin: 10px 0;
+        .notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px 30px;
+            border: 2px solid #ffcc00;
+            border-radius: 10px;
+            color: #ffcc00;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 30;
+            display: none;
+            text-align: center;
+            animation: slideDown 0.5s ease;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+        
+        .combo-popup {
+            position: absolute;
+            color: #ff66cc;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff66cc;
+            z-index: 25;
+            animation: floatUp 1s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-80px); opacity: 0; }
+        }
+        
+        .lives-container {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .life-icon {
+            width: 16px;
+            height: 16px;
+            background: #ff3366;
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .life-icon::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            width: 6px;
+            height: 6px;
+            background: #ffcc00;
+            border-radius: 50%;
+        }
+        
+        .mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: none;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .mobile-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 204, 0, 0.2);
+            border: 2px solid #ffcc00;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            color: #aaa;
+            user-select: none;
+            touch-action: manipulation;
+            backdrop-filter: blur(5px);
         }
         
-        @media (max-width: 800px) {
+        .mobile-btn:active {
+            background: rgba(255, 204, 0, 0.4);
+        }
+        
+        .ability-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .ability-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffcc00;
+            border-radius: 6px;
+            color: white;
+            padding: 8px 12px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            font-size: 12px;
+        }
+        
+        .ability-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .ability-btn:not(:disabled):active {
+            background: rgba(255, 204, 0, 0.3);
+        }
+        
+        @media (max-width: 1024px) {
             #gameCanvas {
-                width: 95vw;
-                height: 70vh;
+                width: 95vw !important;
+                height: 60vh !important;
             }
             
             .game-title {
-                font-size: 32px;
+                font-size: 42px;
             }
             
             .game-subtitle {
+                font-size: 18px;
+                margin-bottom: 25px;
+            }
+            
+            .distance-bar {
+                width: 280px;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .hud {
+                bottom: 100px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .instruction-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-ui {
+                top: 10px;
+                left: 10px;
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+            
+            .environment-indicator {
+                top: 70px;
+                left: 10px;
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .mobile-btn {
+                width: 50px;
+                height: 50px;
                 font-size: 18px;
             }
         }
@@ -561,11 +765,31 @@
         
         <div class="game-ui">
             <div class="ui-title">TRUE NIGHT</div>
-            <div>Distance: <span id="distanceValue" class="ui-value">0km</span></div>
-            <div>Lives: <span id="livesValue" class="ui-value">3</span></div>
+            <div class="ui-row">
+                <span>Distance:</span>
+                <span id="distanceValue" class="ui-value">0km</span>
+            </div>
+            <div class="ui-row">
+                <span>Lives:</span>
+                <div class="lives-container" id="livesContainer">
+                    <div class="life-icon"></div>
+                    <div class="life-icon"></div>
+                    <div class="life-icon"></div>
+                </div>
+            </div>
             <div class="ui-section">
-                <div>Stars: <span id="starsValue" class="ui-value">0/200</span></div>
-                <div>Speed: <span id="speedValue" class="ui-value">Normal</span></div>
+                <div class="ui-row">
+                    <span>Stars:</span>
+                    <span id="starsValue" class="ui-value">0/200</span>
+                </div>
+                <div class="ui-row">
+                    <span>Speed:</span>
+                    <span id="speedValue" class="ui-value">Normal</span>
+                </div>
+                <div class="ui-row">
+                    <span>Combo:</span>
+                    <span id="comboValue" class="ui-value">x1</span>
+                </div>
             </div>
         </div>
         
@@ -595,58 +819,94 @@
         
         <div class="power-up-indicator" id="powerUpIndicator">
             <div class="power-up-icon"></div>
-            <span id="powerUpText">DESTRUCTION MODE: 8s</span>
+            <span id="powerUpText">DESTRUCTION: 8s</span>
+        </div>
+        
+        <div class="combo-indicator" id="comboIndicator">
+            <span>🔥 COMBO: </span>
+            <span id="comboCount">x1</span>
         </div>
         
         <div class="sleep-indicator" id="sleepIndicator">
-            Zzz... (Press any key to wake up)
+            💤 Zzz... Tap to wake up!
+        </div>
+        
+        <div class="notification" id="notification">
+            NEW POWER UNLOCKED!
         </div>
         
         <div class="hud">
             <div class="hud-item">
-                <div class="hud-icon"></div>
-                <div class="hud-text">SPACE = Jump</div>
+                <div class="hud-icon">⏎</div>
+                <div class="hud-text">JUMP</div>
             </div>
             <div class="hud-item">
-                <div class="hud-icon"></div>
-                <div class="hud-text">P = Pause</div>
+                <div class="hud-icon">⏸</div>
+                <div class="hud-text">PAUSE</div>
             </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="mobile-btn" id="mobileLeft">←</div>
+            <div class="mobile-btn" id="mobileJump">↑</div>
+            <div class="mobile-btn" id="mobileRight">→</div>
+            <div class="mobile-btn" id="mobilePower">💥</div>
+        </div>
+        
+        <div class="ability-bar">
+            <button class="ability-btn" id="speedBoostBtn" disabled>⚡ BOOST</button>
+            <button class="ability-btn" id="shieldBtn" disabled>🛡️ SHIELD</button>
+            <button class="ability-btn" id="doubleJumpBtn" disabled>🦘 DOUBLE JUMP</button>
         </div>
         
         <div id="gameStartScreen">
             <h1 class="game-title">TRUE NIGHT</h1>
-            <div class="game-subtitle">Ankara to Istanbul - The Epic 600km Journey</div>
+            <div class="game-subtitle">Epic 600km Journey - Ankara to Istanbul - Collect Stars, Unlock Powers!</div>
             
             <div class="game-instructions">
-                <div class="instruction-title">THE ULTIMATE JOURNEY...</div>
-                <p>True Night, the legendary black cat, must travel 600km from Ankara to Istanbul under the cover of darkness.</p>
-                <p>Journey through cities, forests, and mountains. Collect stars, avoid obstacles, and reach Istanbul!</p>
+                <div class="instruction-title">🌟 ENHANCED FEATURES</div>
+                <p>True Night embarks on an enhanced journey through 7 unique environments with new powers and secrets!</p>
                 
-                <div class="instruction-title" style="margin-top: 20px;">NEW FEATURES:</div>
-                <p>• <strong>Longer journey</strong> - 600km total distance</p>
-                <p>• <strong>Destruction power-up</strong> - Press <span class="key">Ä</span> to destroy obstacles</p>
-                <p>• <strong>Enhanced pause menu</strong> with pixel art scene</p>
-                
-                <div class="instruction-title" style="margin-top: 20px;">CONTROLS:</div>
-                <div class="instruction-item">
-                    <div class="key">←</div>
-                    <div>Move Left</div>
-                </div>
-                <div class="instruction-item">
-                    <div class="key">→</div>
-                    <div>Move Right</div>
-                </div>
-                <div class="instruction-item">
-                    <div class="key">SPACE</div>
-                    <div>Jump</div>
-                </div>
-                <div class="instruction-item">
-                    <div class="key">Ä</div>
-                    <div>Destroy Obstacles (8s)</div>
-                </div>
-                <div class="instruction-item">
-                    <div class="key">P</div>
-                    <div>Pause Game</div>
+                <div class="instruction-grid">
+                    <div>
+                        <div class="instruction-title">🎮 CONTROLS</div>
+                        <div class="instruction-item">
+                            <div class="key">← →</div>
+                            <div>Move Left/Right</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">SPACE</div>
+                            <div>Jump</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">G</div>
+                            <div>Destruction Mode</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">T</div>
+                            <div>Pause Game</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="instruction-title">✨ NEW POWERS</div>
+                        <div class="instruction-item">
+                            <div class="key">⭐</div>
+                            <div>Combo System</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">⚡</div>
+                            <div>Speed Boost</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">🛡️</div>
+                            <div>Shield Power</div>
+                        </div>
+                        <div class="instruction-item">
+                            <div class="key">🦘</div>
+                            <div>Double Jump</div>
+                        </div>
+                    </div>
                 </div>
             </div>
             
@@ -656,7 +916,7 @@
         <div id="gameOverScreen">
             <h2 class="game-over-title" id="gameOverTitle">JOURNEY ENDED</h2>
             <div class="game-over-stats">
-                <div class="stats-title">YOUR JOURNEY</div>
+                <div class="stats-title">YOUR JOURNEY STATS</div>
                 <div class="stats-item">
                     <span class="stats-label">Distance Covered:</span>
                     <span id="finalDistance" class="stats-value">0km</span>
@@ -666,16 +926,16 @@
                     <span id="finalStars" class="stats-value">0</span>
                 </div>
                 <div class="stats-item">
+                    <span class="stats-label">Max Combo:</span>
+                    <span id="finalCombo" class="stats-value">x1</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-label">Powers Used:</span>
+                    <span id="finalPowers" class="stats-value">0</span>
+                </div>
+                <div class="stats-item">
                     <span class="stats-label">Time Traveled:</span>
                     <span id="finalTime" class="stats-value">0s</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-label">Obstacles Destroyed:</span>
-                    <span id="finalDestroyed" class="stats-value">0</span>
-                </div>
-                <div class="stats-item">
-                    <span class="stats-label">Environments:</span>
-                    <span id="finalEnvironments" class="stats-value">1</span>
                 </div>
             </div>
             
@@ -686,67 +946,55 @@
         </div>
         
         <div id="pauseScreen">
-            <canvas id="pauseCanvas" width="800" height="450" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;"></canvas>
+            <canvas id="pauseCanvas" width="800" height="450"></canvas>
             <h2 class="pause-title">JOURNEY PAUSED</h2>
-            <p class="pause-subtitle">The night waits for no cat...</p>
+            <p class="pause-subtitle">The night watches over True Night's journey...</p>
             
             <div class="pause-buttons">
-                <button id="resumeButton" class="pause-button">RESUME JOURNEY</button>
-                <button id="tutorialButton" class="pause-button">TUTORIAL</button>
-                <button id="exitButton" class="pause-button">EXIT GAME</button>
+                <button id="resumeButton" class="pause-button">▶️ RESUME JOURNEY</button>
+                <button id="tutorialButton" class="pause-button">📖 TUTORIAL</button>
+                <button id="exitButton" class="pause-button">🚪 EXIT GAME</button>
             </div>
         </div>
         
         <div id="tutorialScreen" class="tutorial-screen">
             <div class="tutorial-content">
-                <h2 style="color: #6b4eff; margin-bottom: 20px;">TRUE NIGHT - TUTORIAL</h2>
+                <h2 style="color: #ffcc00; margin-bottom: 20px;">🌟 TRUE NIGHT - ENHANCED GUIDE</h2>
                 
                 <div class="tutorial-section">
-                    <div class="tutorial-section-title">THE JOURNEY</div>
-                    <p>True Night must travel 600km from Ankara to Istanbul. The journey is divided into 6 environments:</p>
+                    <div class="tutorial-section-title">🚀 ENHANCED GAMEPLAY</div>
+                    <p>True Night now has special abilities, combo system, and enhanced visuals for a more exciting journey!</p>
+                </div>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">🎮 ADVANCED CONTROLS</div>
+                    <p><strong>Movement:</strong> Arrow Keys or A/D</p>
+                    <p><strong>Jump:</strong> Spacebar (Double Jump when unlocked)</p>
+                    <p><strong>Destruction Mode:</strong> G key - 8 seconds of invincibility</p>
+                    <p><strong>Special Abilities:</strong> Unlock them by collecting stars!</p>
+                </div>
+                
+                <div class="tutorial-section">
+                    <div class="tutorial-section-title">✨ NEW FEATURES</div>
+                    <p><strong>Combo System:</strong> Collect stars quickly to increase combo multiplier!</p>
+                    <p><strong>Power-ups:</strong> Unlock abilities with stars:</p>
                     <ul style="margin: 10px 0 10px 20px; color: #aaa;">
-                        <li>Ankara City (0-100km)</li>
-                        <li>Ankara Suburbs (100-200km)</li>
-                        <li>Central Forest (200-300km)</li>
-                        <li>Mountain Pass (300-400km)</li>
-                        <li>Coastal Road (400-500km)</li>
-                        <li>Istanbul Outskirts (500-600km)</li>
+                        <li>⚡ Speed Boost (10 stars)</li>
+                        <li>🛡️ Shield (25 stars)</li>
+                        <li>🦘 Double Jump (50 stars)</li>
+                        <li>💥 Mega Destruction (100 stars)</li>
                     </ul>
-                    <p>Each environment has unique obstacles and visual style.</p>
+                    <p><strong>Secret Paths:</strong> Hidden platforms with bonus stars!</p>
+                    <p><strong>Enhanced Graphics:</strong> Better backgrounds and animations!</p>
                 </div>
                 
-                <div class="tutorial-section">
-                    <div class="tutorial-section-title">CONTROLS</div>
-                    <p><strong>Movement:</strong> Use Arrow Keys or A/D to move left/right</p>
-                    <p><strong>Jump:</strong> Spacebar or W/Arrow Up</p>
-                    <p><strong>Destroy Obstacles:</strong> Press <span style="background: #222; padding: 2px 8px; border: 1px solid #6b4eff; border-radius: 3px;">Ä</span> key (activates 8-second destruction mode)</p>
-                    <p><strong>Pause:</strong> P key</p>
-                </div>
-                
-                <div class="tutorial-section">
-                    <div class="tutorial-section-title">POWER-UPS & FEATURES</div>
-                    <p><strong>Stars:</strong> Collect stars to increase speed. Every 10 stars gives a permanent speed boost.</p>
-                    <p><strong>Destruction Mode:</strong> When activated (Ä key), True Night can destroy any obstacle by touching it. Lasts 8 seconds.</p>
-                    <p><strong>Sleep Mode:</strong> If idle for 10 seconds, True Night will sleep. Press any key to wake up.</p>
-                    <p><strong>Lives:</strong> You start with 3 lives. Lose all lives and the journey ends.</p>
-                </div>
-                
-                <div class="tutorial-section">
-                    <div class="tutorial-section-title">TIPS FOR SUCCESS</div>
-                    <p>1. Use destruction mode strategically for difficult obstacle sections</p>
-                    <p>2. Collect stars to increase your running speed</p>
-                    <p>3. Watch for environmental changes - each area has different challenges</p>
-                    <p>4. Don't rush - time your jumps carefully</p>
-                    <p>5. Use the distance bar to track your progress</p>
-                </div>
-                
-                <button id="closeTutorialButton" class="start-button" style="margin-top: 20px;">BACK TO PAUSE MENU</button>
+                <button id="closeTutorialButton" class="start-button" style="margin-top: 20px;">BACK TO GAME</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Game variables
+        // Enhanced Game variables
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const pauseCanvas = document.getElementById('pauseCanvas');
@@ -758,16 +1006,15 @@
         const tutorialScreen = document.getElementById('tutorialScreen');
         const sleepIndicator = document.getElementById('sleepIndicator');
         const powerUpIndicator = document.getElementById('powerUpIndicator');
-        const environmentName = document.getElementById('environmentName');
-        const environmentIcon = document.getElementById('environmentIcon');
-        const powerUpText = document.getElementById('powerUpText');
+        const comboIndicator = document.getElementById('comboIndicator');
+        const notification = document.getElementById('notification');
         
-        // Game state
+        // Game state with enhanced features
         let gameState = {
             running: false,
             gameTime: 0,
             distance: 0,
-            maxDistance: 600, // INCREASED: Ankara to Istanbul is now 600km
+            maxDistance: 700,
             stars: 0,
             maxStars: 200,
             lives: 3,
@@ -777,42 +1024,66 @@
             paused: false,
             idleTime: 0,
             sleeping: false,
-            destructionMode: false, // NEW: Destruction power-up
-            destructionTime: 0, // NEW: Timer for destruction mode
-            obstaclesDestroyed: 0, // NEW: Count of destroyed obstacles
+            destructionMode: false,
+            destructionTime: 0,
+            combo: 1,
+            comboTime: 0,
+            comboMax: 1,
+            powerUps: {
+                speedBoost: false,
+                shield: false,
+                doubleJump: false,
+                megaDestruction: false
+            },
+            abilities: {
+                speedBoost: false,
+                shieldActive: false,
+                shieldTime: 0,
+                doubleJump: false,
+                jumpsLeft: 2
+            },
+            obstaclesDestroyed: 0,
             currentEnvironment: 0,
             environments: [
-                { name: "ANKARA CITY", color: "#4a4a7a", iconColor: "#6b4eff", length: 100 },
-                { name: "ANKARA SUBURBS", color: "#3a5a4a", iconColor: "#44aa44", length: 100 },
-                { name: "CENTRAL FOREST", color: "#2a4a3a", iconColor: "#228822", length: 100 },
-                { name: "MOUNTAIN PASS", color: "#5a4a3a", iconColor: "#aa8844", length: 100 },
-                { name: "COASTAL ROAD", color: "#3a4a5a", iconColor: "#4a9cff", length: 100 },
-                { name: "ISTANBUL OUTSKIRTS", color: "#5a4a7a", iconColor: "#8a6eff", length: 100 }
+                { name: "ANKARA CITY", color: "#2a2a4a", iconColor: "#ffcc00", length: 100 },
+                { name: "ANKARA SUBURBS", color: "#1a3a2a", iconColor: "#44aa44", length: 100 },
+                { name: "CENTRAL FOREST", color: "#0a2a1a", iconColor: "#228822", length: 100 },
+                { name: "MOUNTAIN PASS", color: "#3a2a1a", iconColor: "#aa8844", length: 100 },
+                { name: "COASTAL ROAD", color: "#1a2a4a", iconColor: "#4a9cff", length: 100 },
+                { name: "ISTANBUL OUTSKIRTS", color: "#2a2a5a", iconColor: "#8a6eff", length: 100 },
+                { name: "ISTANBUL CITY", color: "#3a2a5a", iconColor: "#ffcc00", length: 100 }
             ],
             died: false,
             deathAnimation: 0,
-            deathJump: 0
+            deathJump: 0,
+            reachedIstanbul: false,
+            istanbulProgress: 0,
+            moonPhase: 0,
+            secretFound: false,
+            particles: []
         };
         
-        // Player variables
+        // Enhanced Player
         const player = {
             x: 100,
             y: 300,
-            width: 20,
-            height: 20,
+            width: 24,
+            height: 24,
             velocityX: 0,
             velocityY: 0,
-            speed: 3,
-            jumpForce: -9, // Weaker jump for floatier feel
-            gravity: 0.3, // Reduced gravity
+            speed: 4,
+            jumpForce: -10,
+            gravity: 0.35,
             grounded: false,
             facingRight: true,
             sleeping: false,
             sleepFrame: 0,
             idleTime: 0,
             lastInputTime: 0,
-            glowing: false, // NEW: Glow effect during destruction mode
-            glowPhase: 0
+            glowing: false,
+            glowPhase: 0,
+            trail: [],
+            trailMax: 6
         };
         
         // Game objects
@@ -821,8 +1092,16 @@
         const collectibles = [];
         const backgroundElements = [];
         const signs = [];
+        const comboTimer = { active: false, time: 0, max: 3 };
         let scrollX = 0;
-        let levelLength = 40000; // Longer level for 600km (40,000 pixels)
+        let levelLength = 50000;
+        
+        // Power-up cooldowns
+        const powerUpCooldowns = {
+            speedBoost: 0,
+            shield: 0,
+            destruction: 0
+        };
         
         // Initialize game
         function initGame() {
@@ -831,7 +1110,7 @@
                 running: true,
                 gameTime: 0,
                 distance: 0,
-                maxDistance: 600,
+                maxDistance: 700,
                 stars: 0,
                 maxStars: 200,
                 lives: 3,
@@ -843,19 +1122,41 @@
                 sleeping: false,
                 destructionMode: false,
                 destructionTime: 0,
+                combo: 1,
+                comboTime: 0,
+                comboMax: 1,
+                powerUps: {
+                    speedBoost: false,
+                    shield: false,
+                    doubleJump: false,
+                    megaDestruction: false
+                },
+                abilities: {
+                    speedBoost: false,
+                    shieldActive: false,
+                    shieldTime: 0,
+                    doubleJump: false,
+                    jumpsLeft: 2
+                },
                 obstaclesDestroyed: 0,
                 currentEnvironment: 0,
                 environments: [
-                    { name: "ANKARA CITY", color: "#4a4a7a", iconColor: "#6b4eff", length: 100 },
-                    { name: "ANKARA SUBURBS", color: "#3a5a4a", iconColor: "#44aa44", length: 100 },
-                    { name: "CENTRAL FOREST", color: "#2a4a3a", iconColor: "#228822", length: 100 },
-                    { name: "MOUNTAIN PASS", color: "#5a4a3a", iconColor: "#aa8844", length: 100 },
-                    { name: "COASTAL ROAD", color: "#3a4a5a", iconColor: "#4a9cff", length: 100 },
-                    { name: "ISTANBUL OUTSKIRTS", color: "#5a4a7a", iconColor: "#8a6eff", length: 100 }
+                    { name: "ANKARA CITY", color: "#2a2a4a", iconColor: "#ffcc00", length: 100 },
+                    { name: "ANKARA SUBURBS", color: "#1a3a2a", iconColor: "#44aa44", length: 100 },
+                    { name: "CENTRAL FOREST", color: "#0a2a1a", iconColor: "#228822", length: 100 },
+                    { name: "MOUNTAIN PASS", color: "#3a2a1a", iconColor: "#aa8844", length: 100 },
+                    { name: "COASTAL ROAD", color: "#1a2a4a", iconColor: "#4a9cff", length: 100 },
+                    { name: "ISTANBUL OUTSKIRTS", color: "#2a2a5a", iconColor: "#8a6eff", length: 100 },
+                    { name: "ISTANBUL CITY", color: "#3a2a5a", iconColor: "#ffcc00", length: 100 }
                 ],
                 died: false,
                 deathAnimation: 0,
-                deathJump: 0
+                deathJump: 0,
+                reachedIstanbul: false,
+                istanbulProgress: 0,
+                moonPhase: Math.floor(Math.random() * 4),
+                secretFound: false,
+                particles: []
             };
             
             // Reset player
@@ -871,6 +1172,7 @@
             player.lastInputTime = Date.now();
             player.glowing = false;
             player.glowPhase = 0;
+            player.trail = [];
             
             // Clear arrays
             platforms.length = 0;
@@ -878,20 +1180,27 @@
             collectibles.length = 0;
             backgroundElements.length = 0;
             signs.length = 0;
+            gameState.particles.length = 0;
             scrollX = 0;
             
-            // Create the long level
-            createLongLevel();
+            // Reset cooldowns
+            powerUpCooldowns.speedBoost = 0;
+            powerUpCooldowns.shield = 0;
+            powerUpCooldowns.destruction = 0;
             
-            // Create stars in the sky
+            // Create enhanced level
+            createEnhancedLevel();
+            
+            // Create stars
             createStars();
             
             // Update UI
             updateUI();
             updateEnvironmentIndicator();
             powerUpIndicator.style.display = 'none';
+            comboIndicator.style.display = 'none';
             
-            // Hide start screen, show game
+            // Hide screens
             gameStartScreen.style.display = 'none';
             gameOverScreen.style.display = 'none';
             pauseScreen.style.display = 'none';
@@ -902,31 +1211,30 @@
             requestAnimationFrame(gameLoop);
         }
         
-        // Create a much longer level with different environments
-        function createLongLevel() {
-            // Create ground platform that spans entire level
+        // Create enhanced level
+        function createEnhancedLevel() {
+            // Create ground platform with environment-based colors
             for (let i = 0; i < levelLength / 64; i++) {
-                // Change ground color based on environment
-                let groundColor = '#333';
-                let grassColor = '#44aa44';
+                const envIndex = Math.floor(i * 64 / (levelLength / 7));
+                let groundColor, grassColor;
                 
-                // Different environments have different ground
-                const envIndex = Math.floor(i * 64 / (levelLength / 6));
-                if (envIndex === 1) { // Suburbs
-                    groundColor = '#554433';
-                    grassColor = '#55aa44';
-                } else if (envIndex === 2) { // Forest
-                    groundColor = '#443322';
-                    grassColor = '#338833';
-                } else if (envIndex === 3) { // Mountains
-                    groundColor = '#665544';
-                    grassColor = '#aa8844';
-                } else if (envIndex === 4) { // Coastal
-                    groundColor = '#334455';
-                    grassColor = '#4488aa';
-                } else if (envIndex === 5) { // Istanbul outskirts
-                    groundColor = '#554466';
-                    grassColor = '#8a6eff';
+                switch(envIndex) {
+                    case 0: // Ankara City
+                        groundColor = '#2a2a4a'; grassColor = '#ffcc00'; break;
+                    case 1: // Suburbs
+                        groundColor = '#1a3a2a'; grassColor = '#44aa44'; break;
+                    case 2: // Forest
+                        groundColor = '#0a2a1a'; grassColor = '#228822'; break;
+                    case 3: // Mountains
+                        groundColor = '#3a2a1a'; grassColor = '#aa8844'; break;
+                    case 4: // Coastal
+                        groundColor = '#1a2a4a'; grassColor = '#4a9cff'; break;
+                    case 5: // Istanbul outskirts
+                        groundColor = '#2a2a5a'; grassColor = '#8a6eff'; break;
+                    case 6: // Istanbul city
+                        groundColor = '#3a2a5a'; grassColor = '#ffcc00'; break;
+                    default:
+                        groundColor = '#333'; grassColor = '#44aa44';
                 }
                 
                 platforms.push({
@@ -939,80 +1247,130 @@
                 });
             }
             
-            // Create varied platforms throughout the level
+            // Create secret areas
+            createSecretAreas();
+            
+            // Create varied platforms
             let platformX = 200;
             while (platformX < levelLength) {
-                const envIndex = Math.floor(platformX / (levelLength / 6));
-                let platformColor = '#555';
-                
-                if (envIndex === 1) platformColor = '#665544';
-                else if (envIndex === 2) platformColor = '#554433';
-                else if (envIndex === 3) platformColor = '#776655';
-                else if (envIndex === 4) platformColor = '#445566';
-                else if (envIndex === 5) platformColor = '#665577';
-                
-                const platformWidth = 60 + Math.random() * 80;
+                const platformWidth = 60 + Math.random() * 100;
                 const platformHeight = 20;
-                const platformY = canvas.height - 120 - Math.random() * 100;
+                const platformY = canvas.height - 120 - Math.random() * 150;
                 
                 platforms.push({
                     x: platformX,
                     y: platformY,
                     width: platformWidth,
                     height: platformHeight,
-                    color: platformColor,
-                    grassColor: platformColor
+                    color: '#555',
+                    grassColor: '#44aa44',
+                    secret: Math.random() > 0.9
                 });
                 
-                // Add obstacles on some platforms
-                if (Math.random() > 0.7) {
-                    obstacles.push({
-                        x: platformX + platformWidth / 2 - 10,
-                        y: platformY - 40,
-                        width: 20,
-                        height: 40,
-                        color: '#ff5555',
-                        type: 'spike',
-                        destroyable: true
-                    });
+                // Add obstacles
+                if (Math.random() > 0.6) {
+                    createObstacleGroup(platformX, platformY);
                 }
                 
-                // Add collectibles above platforms
-                if (Math.random() > 0.5) {
-                    for (let j = 0; j < 3; j++) {
-                        collectibles.push({
-                            x: platformX + 10 + j * 20,
-                            y: platformY - 30,
-                            collected: false,
-                            size: 8,
-                            color: '#ffff00',
-                            pulse: Math.random() * Math.PI * 2
-                        });
-                    }
+                // Add collectibles
+                if (Math.random() > 0.4) {
+                    createCollectibleGroup(platformX, platformY);
                 }
                 
-                platformX += 200 + Math.random() * 300;
+                platformX += 180 + Math.random() * 250;
             }
             
-            // Create environment-specific obstacles
-            createEnvironmentObstacles();
+            // Create environment-specific content
+            createEnvironmentContent();
             
-            // Create signs marking distances and locations
+            // Create signs
             createSigns();
             
-            // Create background elements for each environment
-            createEnvironmentBackgrounds();
+            // Create background
+            createBackground();
         }
         
-        // Create environment-specific obstacles
-        function createEnvironmentObstacles() {
-            // City obstacles (Ankara)
-            for (let i = 0; i < 40; i++) {
+        // Create secret areas
+        function createSecretAreas() {
+            const secretPositions = [
+                { x: 1500, y: 200 },
+                { x: 7500, y: 150 },
+                { x: 18000, y: 100 },
+                { x: 32000, y: 180 },
+                { x: 45000, y: 120 }
+            ];
+            
+            secretPositions.forEach(pos => {
+                platforms.push({
+                    x: pos.x,
+                    y: pos.y,
+                    width: 120,
+                    height: 20,
+                    color: '#ffcc00',
+                    grassColor: '#ffaa00',
+                    secret: true
+                });
+                
+                // Bonus stars
+                for (let i = 0; i < 5; i++) {
+                    collectibles.push({
+                        x: pos.x + 10 + i * 20,
+                        y: pos.y - 30,
+                        collected: false,
+                        size: 10,
+                        color: '#ffff00',
+                        pulse: Math.random() * Math.PI * 2,
+                        secret: true
+                    });
+                }
+            });
+        }
+        
+        // Create obstacle group
+        function createObstacleGroup(x, y) {
+            const types = ['spike', 'rock', 'tree', 'car', 'lamp'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            obstacles.push({
+                x: x,
+                y: y - 40,
+                width: 20 + Math.random() * 30,
+                height: 30 + Math.random() * 40,
+                color: type === 'spike' ? '#ff5555' : 
+                       type === 'rock' ? '#888888' :
+                       type === 'tree' ? '#aa5500' :
+                       type === 'car' ? '#ff3333' : '#ffcc00',
+                type: type,
+                destroyable: true,
+                health: type === 'rock' ? 2 : 1
+            });
+        }
+        
+        // Create collectible group
+        function createCollectibleGroup(x, y) {
+            const count = 2 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < count; i++) {
+                collectibles.push({
+                    x: x + 10 + i * 25,
+                    y: y - 30 - Math.random() * 20,
+                    collected: false,
+                    size: 8,
+                    color: '#ffff00',
+                    pulse: Math.random() * Math.PI * 2,
+                    glow: true
+                });
+            }
+        }
+        
+        // Create environment-specific content
+        function createEnvironmentContent() {
+            // City obstacles
+            for (let i = 0; i < 30; i++) {
                 obstacles.push({
-                    x: 500 + i * 800,
+                    x: 300 + i * 600,
                     y: canvas.height - 80,
-                    width: 30,
-                    height: 40,
+                    width: 35,
+                    height: 50,
                     color: '#ff5555',
                     type: 'car',
                     destroyable: true
@@ -1022,35 +1380,37 @@
             // Forest obstacles
             for (let i = 0; i < 25; i++) {
                 obstacles.push({
-                    x: 7000 + i * 1000,
+                    x: 11000 + i * 800,
                     y: canvas.height - 60,
                     width: 40,
-                    height: 60,
+                    height: 80,
                     color: '#aa5500',
                     type: 'tree',
-                    destroyable: true
+                    destroyable: true,
+                    health: 2
                 });
             }
             
             // Mountain obstacles
             for (let i = 0; i < 30; i++) {
                 obstacles.push({
-                    x: 15000 + i * 900,
+                    x: 21000 + i * 700,
                     y: canvas.height - 50,
-                    width: 50,
-                    height: 50,
+                    width: 60,
+                    height: 60,
                     color: '#888888',
                     type: 'rock',
-                    destroyable: true
+                    destroyable: true,
+                    health: 3
                 });
             }
             
             // Coastal obstacles
             for (let i = 0; i < 25; i++) {
                 obstacles.push({
-                    x: 22000 + i * 1000,
+                    x: 31000 + i * 800,
                     y: canvas.height - 45,
-                    width: 40,
+                    width: 45,
                     height: 45,
                     color: '#55aaff',
                     type: 'buoy',
@@ -1059,11 +1419,11 @@
             }
             
             // Istanbul obstacles
-            for (let i = 0; i < 20; i++) {
+            for (let i = 0; i < 35; i++) {
                 obstacles.push({
-                    x: 30000 + i * 800,
+                    x: 41000 + i * 600,
                     y: canvas.height - 70,
-                    width: 35,
+                    width: 40,
                     height: 70,
                     color: '#ff66aa',
                     type: 'lamp',
@@ -1072,68 +1432,61 @@
             }
         }
         
-        // Create signs marking distances
+        // Create signs
         function createSigns() {
-            // Major signs
-            signs.push({
-                x: 100,
-                text: "ANKARA\nKM: 0",
-                color: "#ffcc00"
-            });
+            const majorSigns = [
+                { x: 100, text: "ANKARA\nKM: 0" },
+                { x: 10000, text: "LEAVING ANKARA\nKM: 100" },
+                { x: 20000, text: "CENTRAL FOREST\nKM: 200" },
+                { x: 30000, text: "MOUNTAIN PASS\nKM: 300" },
+                { x: 40000, text: "COASTAL ROAD\nKM: 400" },
+                { x: 50000, text: "APPROACHING\nISTANBUL\nKM: 500" },
+                { x: 60000, text: "WELCOME TO\nISTANBUL\nKM: 600" }
+            ];
             
-            signs.push({
-                x: 6666, // 100km mark
-                text: "LEAVING ANKARA\nKM: 100",
-                color: "#ffcc00"
+            majorSigns.forEach(sign => {
+                signs.push({
+                    x: sign.x,
+                    text: sign.text,
+                    color: "#ffcc00",
+                    important: true
+                });
             });
-            
-            signs.push({
-                x: 13333, // 200km mark
-                text: "CENTRAL FOREST\nKM: 200",
-                color: "#44ff44"
-            });
-            
-            signs.push({
-                x: 20000, // 300km mark
-                text: "MOUNTAIN PASS\nKM: 300",
-                color: "#ffaa44"
-            });
-            
-            signs.push({
-                x: 26666, // 400km mark
-                text: "COASTAL ROAD\nKM: 400",
-                color: "#44aaff"
-            });
-            
-            signs.push({
-                x: 33333, // 500km mark
-                text: "APPROACHING\nISTANBUL\nKM: 500",
-                color: "#aa44ff"
-            });
-            
-            signs.push({
-                x: levelLength - 500,
-                text: "ISTANBUL\nKM: 600",
-                color: "#ffcc00"
-            });
-            
-            // Kilometer markers every 10km
-            for (let km = 10; km < 600; km += 20) {
-                const xPos = (km / 600) * levelLength;
-                if (xPos > 100 && xPos < levelLength - 100) {
-                    signs.push({
-                        x: xPos,
-                        text: `KM: ${km}`,
-                        color: "#aaaaaa",
-                        small: true
-                    });
-                }
+        }
+        
+        // Create background
+        function createBackground() {
+            // Create stars
+            for (let i = 0; i < 200; i++) {
+                backgroundElements.push({
+                    x: Math.random() * levelLength,
+                    y: Math.random() * 150,
+                    width: 1 + Math.random() * 3,
+                    height: 1 + Math.random() * 3,
+                    type: 'star',
+                    color: '#ffffff',
+                    twinkle: Math.random() * Math.PI * 2
+                });
             }
+            
+            // Create moon
+            backgroundElements.push({
+                x: 400,
+                y: 100,
+                width: 80,
+                height: 80,
+                type: 'moon',
+                color: '#ffffff',
+                phase: gameState.moonPhase
+            });
+            
+            // Create environment-specific backgrounds
+            createEnvironmentBackgrounds();
         }
         
         // Create environment backgrounds
         function createEnvironmentBackgrounds() {
-            // Create background buildings for Ankara
+            // Ankara buildings
             for (let i = 0; i < 50; i++) {
                 const height = 80 + Math.random() * 120;
                 backgroundElements.push({
@@ -1141,110 +1494,116 @@
                     y: canvas.height - 40 - height,
                     width: 60 + Math.random() * 100,
                     height: height,
-                    color: '#2a2a5a',
+                    color: '#1a1a3a',
                     type: 'building',
                     env: 0
                 });
             }
             
-            // Create trees for forest
+            // Forest trees
             for (let i = 0; i < 80; i++) {
-                const height = 60 + Math.random() * 80;
+                const height = 60 + Math.random() * 100;
                 backgroundElements.push({
-                    x: 7000 + i * 250,
+                    x: 7000 + i * 150,
                     y: canvas.height - 40 - height,
-                    width: 40 + Math.random() * 30,
+                    width: 30 + Math.random() * 50,
                     height: height,
                     color: '#1a3a2a',
-                    type: 'tree',
+                    type: 'forest_tree',
                     env: 2
                 });
             }
             
-            // Create mountains
-            for (let i = 0; i < 50; i++) {
+            // Mountains
+            for (let i = 0; i < 40; i++) {
                 const height = 100 + Math.random() * 150;
                 backgroundElements.push({
                     x: 15000 + i * 350,
                     y: canvas.height - 40 - height,
                     width: 150 + Math.random() * 200,
                     height: height,
-                    color: '#4a3a2a',
+                    color: '#3a2a1a',
                     type: 'mountain',
                     env: 3
                 });
             }
             
-            // Create coastal elements
-            for (let i = 0; i < 60; i++) {
+            // Coastal waves
+            for (let i = 0; i < 50; i++) {
                 backgroundElements.push({
                     x: 22000 + i * 300,
                     y: canvas.height - 40,
                     width: 20 + Math.random() * 40,
                     height: 20 + Math.random() * 30,
-                    color: '#2a4a6a',
+                    color: '#1a3a6a',
                     type: 'wave',
                     env: 4
                 });
             }
             
-            // Create moon
+            // Istanbul buildings
+            for (let i = 0; i < 60; i++) {
+                const height = 100 + Math.random() * 150;
+                backgroundElements.push({
+                    x: 35000 + i * 200,
+                    y: canvas.height - 40 - height,
+                    width: 50 + Math.random() * 80,
+                    height: height,
+                    color: '#3a2a5a',
+                    type: 'istanbul_building',
+                    env: 6
+                });
+            }
+            
+            // Cat house at the end
             backgroundElements.push({
-                x: canvas.width / 2,
-                y: 80,
-                width: 80,
-                height: 80,
-                type: 'moon',
-                color: '#ffffff',
-                env: -1 // Appears in all environments
+                x: levelLength - 500,
+                y: canvas.height - 140,
+                width: 100,
+                height: 100,
+                color: '#5a4a3a',
+                type: 'cat_house',
+                env: 6
             });
         }
         
-        // Create stars in the sky
+        // Create stars
         function createStars() {
-            for (let i = 0; i < 200; i++) {
-                backgroundElements.push({
-                    x: Math.random() * levelLength,
-                    y: Math.random() * 150,
-                    width: 2 + Math.random() * 3,
-                    height: 2 + Math.random() * 3,
-                    type: 'star',
-                    color: '#ffffff',
-                    twinkle: Math.random() * Math.PI * 2,
-                    env: -1 // Appears in all environments
-                });
-            }
+            // Already created in background
         }
         
-        // Update environment indicator
-        function updateEnvironmentIndicator() {
-            const env = gameState.currentEnvironment;
-            environmentName.textContent = gameState.environments[env].name;
-            environmentIcon.style.backgroundColor = gameState.environments[env].iconColor;
-        }
-        
-        // Draw pixel art scene for pause menu
-        function drawPauseScene() {
-            pauseCtx.clearRect(0, 0, pauseCanvas.width, pauseCanvas.height);
-            
-            // Draw night sky background
+        // Draw pause menu background
+        function drawPauseBackground() {
+            // Clear canvas
             pauseCtx.fillStyle = '#0a0a2a';
             pauseCtx.fillRect(0, 0, pauseCanvas.width, pauseCanvas.height);
             
+            // Draw night sky gradient
+            const gradient = pauseCtx.createLinearGradient(0, 0, 0, pauseCanvas.height);
+            gradient.addColorStop(0, '#0a0a2a');
+            gradient.addColorStop(1, '#1a1a3a');
+            pauseCtx.fillStyle = gradient;
+            pauseCtx.fillRect(0, 0, pauseCanvas.width, pauseCanvas.height);
+            
             // Draw stars
-            for (let i = 0; i < 50; i++) {
+            for (let i = 0; i < 150; i++) {
                 const x = Math.random() * pauseCanvas.width;
-                const y = Math.random() * 150;
+                const y = Math.random() * 200;
                 const size = 1 + Math.random() * 2;
-                pauseCtx.fillStyle = '#ffffff';
+                const alpha = 0.5 + Math.random() * 0.5;
+                
+                pauseCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
                 pauseCtx.fillRect(x, y, size, size);
             }
             
             // Draw moon
             pauseCtx.fillStyle = '#f0f0f0';
+            pauseCtx.shadowColor = 'rgba(255, 255, 200, 0.5)';
+            pauseCtx.shadowBlur = 30;
             pauseCtx.beginPath();
             pauseCtx.arc(pauseCanvas.width - 100, 80, 40, 0, Math.PI * 2);
             pauseCtx.fill();
+            pauseCtx.shadowBlur = 0;
             
             // Draw moon craters
             pauseCtx.fillStyle = '#cccccc';
@@ -1258,13 +1617,59 @@
             pauseCtx.arc(pauseCanvas.width - 110, 100, 10, 0, Math.PI * 2);
             pauseCtx.fill();
             
+            // Draw town buildings (in the background)
+            for (let i = 0; i < 20; i++) {
+                const buildingX = i * 40;
+                const buildingHeight = 80 + Math.random() * 120;
+                const buildingWidth = 30 + Math.random() * 40;
+                
+                // Building color based on distance
+                const darkness = 0.3 + (i % 5) * 0.1;
+                pauseCtx.fillStyle = `rgba(26, 26, 58, ${darkness})`;
+                pauseCtx.fillRect(buildingX, pauseCanvas.height - buildingHeight, buildingWidth, buildingHeight);
+                
+                // Draw windows
+                pauseCtx.fillStyle = `rgba(255, 204, 0, ${0.3 + Math.random() * 0.4})`;
+                for (let wy = 0; wy < 4; wy++) {
+                    for (let wx = 0; wx < 3; wx++) {
+                        if (Math.random() > 0.5) {
+                            pauseCtx.fillRect(
+                                buildingX + 5 + wx * 10,
+                                pauseCanvas.height - buildingHeight + 10 + wy * 15,
+                                6,
+                                8
+                            );
+                        }
+                    }
+                }
+            }
+            
             // Draw window frame
             pauseCtx.fillStyle = '#3a2a1a';
             pauseCtx.fillRect(100, 100, 300, 250);
             
-            // Draw window interior
+            // Draw window interior (night sky view)
             pauseCtx.fillStyle = '#1a1a2a';
             pauseCtx.fillRect(110, 110, 280, 230);
+            
+            // Draw town through window
+            for (let i = 0; i < 8; i++) {
+                const buildingX = 120 + i * 35;
+                const buildingHeight = 50 + Math.random() * 80;
+                
+                pauseCtx.fillStyle = '#2a2a4a';
+                pauseCtx.fillRect(buildingX, 340 - buildingHeight, 25, buildingHeight);
+                
+                // Add windows to building
+                pauseCtx.fillStyle = Math.random() > 0.7 ? '#ffcc00' : '#444466';
+                for (let wy = 0; wy < 4; wy++) {
+                    for (let wx = 0; wx < 2; wx++) {
+                        if (buildingHeight > 60) {
+                            pauseCtx.fillRect(buildingX + 5 + wx * 8, 340 - buildingHeight + 10 + wy * 12, 5, 8);
+                        }
+                    }
+                }
+            }
             
             // Draw window sill
             pauseCtx.fillStyle = '#5a4a3a';
@@ -1319,111 +1724,74 @@
             pauseCtx.font = 'bold 12px Arial';
             pauseCtx.textAlign = 'center';
             pauseCtx.fillText('Zzz', 220, 295);
-            
-            // Draw cityscape in window
-            for (let i = 0; i < 8; i++) {
-                const buildingX = 120 + i * 35;
-                const buildingHeight = 50 + Math.random() * 80;
-                pauseCtx.fillStyle = '#2a2a4a';
-                pauseCtx.fillRect(buildingX, 340 - buildingHeight, 25, buildingHeight);
-                
-                // Add windows to building
-                pauseCtx.fillStyle = Math.random() > 0.7 ? '#ffff00' : '#444466';
-                for (let wy = 0; wy < 4; wy++) {
-                    for (let wx = 0; wx < 2; wx++) {
-                        if (buildingHeight > 60) {
-                            pauseCtx.fillRect(buildingX + 5 + wx * 8, 340 - buildingHeight + 10 + wy * 12, 5, 8);
-                        }
-                    }
-                }
-            }
-            
-            // Draw game title in pixel font style
-            pauseCtx.fillStyle = '#6b4eff';
-            pauseCtx.font = 'bold 36px "Courier New", monospace';
-            pauseCtx.textAlign = 'center';
-            pauseCtx.fillText('TRUE NIGHT', pauseCanvas.width / 2, 80);
-            
-            pauseCtx.fillStyle = '#00ffcc';
-            pauseCtx.font = 'bold 18px "Courier New", monospace';
-            pauseCtx.fillText('PAUSED', pauseCanvas.width / 2, 420);
         }
         
         // Game loop
         function gameLoop(timestamp) {
             if (!gameState.running || gameState.paused) return;
             
-            // Clear canvas with environment-specific color
+            // Clear canvas with environment color
             const envColor = gameState.environments[gameState.currentEnvironment].color;
             ctx.fillStyle = envColor;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            // Draw night sky gradient (darker than environment)
+            // Draw night sky
             drawSky();
             
             // Update game time
             gameState.gameTime += 1/60;
             
-            // Update distance (50 seconds = 1km, so 1px = 0.033km)
+            // Update moon phase
+            gameState.moonPhase = (gameState.moonPhase + 0.0001) % 4;
+            
+            // Update distance
             gameState.distance = Math.min(gameState.maxDistance, (scrollX / 30));
             
-            // Update current environment based on distance
-            const envProgress = gameState.distance / gameState.maxDistance;
-            const newEnv = Math.min(
-                Math.floor(envProgress * gameState.environments.length),
-                gameState.environments.length - 1
-            );
+            // Update environment
+            updateEnvironment();
             
-            if (newEnv !== gameState.currentEnvironment) {
-                gameState.currentEnvironment = newEnv;
-                updateEnvironmentIndicator();
-            }
+            // Update combo timer
+            updateCombo();
             
-            // Update destruction mode timer
-            if (gameState.destructionMode) {
-                gameState.destructionTime -= 1/60;
-                player.glowing = true;
-                player.glowPhase += 0.2;
-                
-                // Update power-up indicator
-                const timeLeft = Math.max(0, gameState.destructionTime);
-                powerUpText.textContent = `DESTRUCTION MODE: ${timeLeft.toFixed(1)}s`;
-                powerUpIndicator.style.display = 'flex';
-                
-                // End destruction mode when timer runs out
-                if (gameState.destructionTime <= 0) {
-                    gameState.destructionMode = false;
-                    player.glowing = false;
-                    powerUpIndicator.style.display = 'none';
-                }
-            }
+            // Update destruction mode
+            updateDestructionMode();
             
-            // Handle input and check for idle time
+            // Update power-ups
+            updatePowerUps();
+            
+            // Update abilities
+            updateAbilities();
+            
+            // Handle input
             handleInput();
             
-            // Update physics (or death animation if player died)
+            // Update physics
             if (gameState.died) {
                 updateDeathAnimation();
             } else {
                 updatePhysics();
+                updateParticles();
+                updateTrail();
             }
             
             // Update collectibles
             updateCollectibles();
             
-            // Check collisions (unless player is dead)
+            // Check collisions
             if (!gameState.died) {
                 checkCollisions();
             }
             
             // Draw everything
-            drawBackground();
+            drawBackgroundElements();
             drawPlatforms();
             drawObstacles();
             drawCollectibles();
             drawSigns();
+            drawParticles();
+            drawTrail();
             
-            // Draw player (or death animation)
+            // Draw player
             if (gameState.died) {
                 drawDeathAnimation();
             } else {
@@ -1436,16 +1804,16 @@
             // Update UI
             updateUI();
             
-            // Check for sleep/idle
+            // Check idle status
             checkIdleStatus();
             
-            // Check game over conditions
+            // Check game over
             if (gameState.lives <= 0 && !gameState.died) {
                 startDeathAnimation();
             }
             
-            // Check if reached Istanbul (end of level)
-            if (scrollX > levelLength - 500) {
+            // Check win condition
+            if (scrollX > levelLength - 100 && gameState.reachedIstanbul) {
                 winGame();
                 return;
             }
@@ -1454,9 +1822,173 @@
             requestAnimationFrame(gameLoop);
         }
         
-        // Draw night sky
+        // Update environment
+        function updateEnvironment() {
+            const envProgress = gameState.distance / gameState.maxDistance;
+            const newEnv = Math.min(
+                Math.floor(envProgress * gameState.environments.length),
+                gameState.environments.length - 1
+            );
+            
+            if (newEnv !== gameState.currentEnvironment) {
+                gameState.currentEnvironment = newEnv;
+                updateEnvironmentIndicator();
+                
+                // Show environment notification
+                showNotification(`ENTERING: ${gameState.environments[newEnv].name}`);
+            }
+        }
+        
+        // Update combo system
+        function updateCombo() {
+            if (comboTimer.active) {
+                comboTimer.time -= 1/60;
+                if (comboTimer.time <= 0) {
+                    comboTimer.active = false;
+                    comboIndicator.style.display = 'none';
+                    gameState.combo = 1;
+                } else {
+                    const progress = comboTimer.time / comboTimer.max;
+                    comboIndicator.style.opacity = progress;
+                }
+            }
+        }
+        
+        // Update destruction mode
+        function updateDestructionMode() {
+            if (gameState.destructionMode) {
+                gameState.destructionTime -= 1/60;
+                player.glowing = true;
+                player.glowPhase += 0.2;
+                
+                // Update UI
+                const timeLeft = Math.max(0, gameState.destructionTime);
+                document.getElementById('powerUpText').textContent = `DESTRUCTION: ${timeLeft.toFixed(1)}s`;
+                powerUpIndicator.style.display = 'flex';
+                
+                if (gameState.destructionTime <= 0) {
+                    gameState.destructionMode = false;
+                    player.glowing = false;
+                    powerUpIndicator.style.display = 'none';
+                }
+            }
+        }
+        
+        // Update power-ups
+        function updatePowerUps() {
+            // Unlock power-ups based on stars
+            if (!gameState.powerUps.speedBoost && gameState.stars >= 10) {
+                gameState.powerUps.speedBoost = true;
+                showNotification("⚡ SPEED BOOST UNLOCKED!");
+            }
+            if (!gameState.powerUps.shield && gameState.stars >= 25) {
+                gameState.powerUps.shield = true;
+                showNotification("🛡️ SHIELD UNLOCKED!");
+            }
+            if (!gameState.powerUps.doubleJump && gameState.stars >= 50) {
+                gameState.powerUps.doubleJump = true;
+                gameState.abilities.doubleJump = true;
+                gameState.abilities.jumpsLeft = 2;
+                showNotification("🦘 DOUBLE JUMP UNLOCKED!");
+            }
+            if (!gameState.powerUps.megaDestruction && gameState.stars >= 100) {
+                gameState.powerUps.megaDestruction = true;
+                showNotification("💥 MEGA DESTRUCTION UNLOCKED!");
+            }
+            
+            // Update ability buttons
+            updateAbilityButtons();
+            
+            // Update shield
+            if (gameState.abilities.shieldActive) {
+                gameState.abilities.shieldTime -= 1/60;
+                if (gameState.abilities.shieldTime <= 0) {
+                    gameState.abilities.shieldActive = false;
+                }
+            }
+            
+            // Update cooldowns
+            for (let key in powerUpCooldowns) {
+                if (powerUpCooldowns[key] > 0) {
+                    powerUpCooldowns[key] -= 1/60;
+                }
+            }
+        }
+        
+        // Update ability buttons
+        function updateAbilityButtons() {
+            const speedBtn = document.getElementById('speedBoostBtn');
+            const shieldBtn = document.getElementById('shieldBtn');
+            const doubleJumpBtn = document.getElementById('doubleJumpBtn');
+            
+            speedBtn.disabled = !gameState.powerUps.speedBoost || powerUpCooldowns.speedBoost > 0;
+            shieldBtn.disabled = !gameState.powerUps.shield || powerUpCooldowns.shield > 0;
+            doubleJumpBtn.disabled = !gameState.powerUps.doubleJump;
+            
+            if (powerUpCooldowns.speedBoost > 0) {
+                speedBtn.textContent = `⚡ ${Math.ceil(powerUpCooldowns.speedBoost)}s`;
+            } else {
+                speedBtn.textContent = '⚡ BOOST';
+            }
+            
+            if (powerUpCooldowns.shield > 0) {
+                shieldBtn.textContent = `🛡️ ${Math.ceil(powerUpCooldowns.shield)}s`;
+            } else {
+                shieldBtn.textContent = '🛡️ SHIELD';
+            }
+        }
+        
+        // Update abilities
+        function updateAbilities() {
+            // Apply speed boost
+            if (gameState.abilities.speedBoost) {
+                player.speed = 6;
+            } else {
+                player.speed = 4 + gameState.speed * 0.5;
+            }
+            
+            // Reset jumps when grounded
+            if (player.grounded) {
+                gameState.abilities.jumpsLeft = gameState.abilities.doubleJump ? 2 : 1;
+            }
+        }
+        
+        // Update particles
+        function updateParticles() {
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.life -= 0.02;
+                
+                if (p.life <= 0) {
+                    gameState.particles.splice(i, 1);
+                }
+            }
+        }
+        
+        // Update player trail
+        function updateTrail() {
+            player.trail.unshift({
+                x: player.x,
+                y: player.y,
+                alpha: 0.8,
+                color: player.glowing ? '#00ff00' : '#ffcc00'
+            });
+            
+            if (player.trail.length > player.trailMax) {
+                player.trail.pop();
+            }
+            
+            // Fade trail
+            player.trail.forEach((point, i) => {
+                point.alpha = 0.8 * (1 - i / player.trail.length);
+            });
+        }
+        
+        // Draw sky
         function drawSky() {
-            // Dark blue gradient
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
             gradient.addColorStop(0, '#0a0a2a');
             gradient.addColorStop(1, '#1a1a3a');
@@ -1467,43 +1999,20 @@
         }
         
         // Draw background elements
-        function drawBackground() {
+        function drawBackgroundElements() {
             backgroundElements.forEach(element => {
-                // Only draw elements for current environment (or elements that appear in all)
-                if (element.env !== -1 && element.env !== gameState.currentEnvironment) return;
+                // Only draw elements for current environment or global elements
+                if (element.env !== undefined && element.env !== -1 && element.env !== gameState.currentEnvironment) return;
                 
-                // Only draw elements that are in view
+                // Only draw elements in view
                 if (element.x - scrollX * 0.5 < canvas.width && element.x - scrollX * 0.5 + element.width > 0) {
                     ctx.fillStyle = element.color;
                     
                     if (element.type === 'moon') {
-                        // Draw moon
-                        const gradient = ctx.createRadialGradient(
-                            element.x - scrollX * 0.1, element.y,
-                            0,
-                            element.x - scrollX * 0.1, element.y,
-                            element.width / 2
-                        );
-                        gradient.addColorStop(0, '#ffffff');
-                        gradient.addColorStop(0.7, '#cccccc');
-                        gradient.addColorStop(1, '#888888');
-                        
-                        ctx.fillStyle = gradient;
-                        ctx.beginPath();
-                        ctx.arc(element.x - scrollX * 0.1, element.y, element.width / 2, 0, Math.PI * 2);
-                        ctx.fill();
-                        
-                        // Moon glow
-                        ctx.shadowColor = 'rgba(255, 255, 200, 0.5)';
-                        ctx.shadowBlur = 30;
-                        ctx.beginPath();
-                        ctx.arc(element.x - scrollX * 0.1, element.y, element.width / 2, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.shadowBlur = 0;
+                        drawMoon(element);
                     } 
                     else if (element.type === 'star') {
-                        // Draw twinkling star
-                        element.twinkle += 0.1;
+                        element.twinkle += 0.05;
                         const alpha = 0.5 + 0.5 * Math.sin(element.twinkle);
                         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
                         ctx.fillRect(
@@ -1513,87 +2022,180 @@
                             element.height
                         );
                     }
-                    else if (element.type === 'tree') {
-                        // Draw tree trunk
-                        ctx.fillRect(
-                            element.x - scrollX * 0.3,
-                            element.y + element.height * 0.7,
-                            element.width,
-                            element.height * 0.3
-                        );
-                        
-                        // Draw tree foliage
-                        ctx.fillStyle = '#228822';
-                        ctx.beginPath();
-                        ctx.arc(
-                            element.x - scrollX * 0.3 + element.width / 2,
-                            element.y + element.height * 0.4,
-                            element.width * 0.8,
-                            0, Math.PI * 2
-                        );
-                        ctx.fill();
+                    else if (element.type === 'forest_tree') {
+                        drawTree(element);
                     }
                     else if (element.type === 'mountain') {
-                        // Draw mountain triangle
-                        ctx.beginPath();
-                        ctx.moveTo(element.x - scrollX * 0.3, element.y + element.height);
-                        ctx.lineTo(element.x - scrollX * 0.3 + element.width / 2, element.y);
-                        ctx.lineTo(element.x - scrollX * 0.3 + element.width, element.y + element.height);
-                        ctx.closePath();
-                        ctx.fill();
+                        drawMountain(element);
                     }
                     else if (element.type === 'wave') {
-                        // Draw wave
-                        ctx.beginPath();
-                        ctx.ellipse(
-                            element.x - scrollX * 0.3 + element.width / 2,
-                            element.y + element.height / 2,
-                            element.width / 2,
-                            element.height / 2,
-                            0, 0, Math.PI * 2
-                        );
-                        ctx.fill();
+                        drawWave(element);
                     }
-                    else {
-                        // Draw building
-                        ctx.fillRect(
-                            element.x - scrollX * 0.3,
-                            element.y,
-                            element.width,
-                            element.height
-                        );
-                        
-                        // Add windows to buildings
-                        if (element.height > 60) {
-                            ctx.fillStyle = '#ffff00';
-                            const windowSize = 8;
-                            const windowSpacing = 15;
-                            
-                            for (let wx = 5; wx < element.width - windowSize; wx += windowSpacing) {
-                                for (let wy = 10; wy < element.height - windowSize; wy += windowSpacing) {
-                                    if (Math.random() > 0.3) { // Some windows are off
-                                        ctx.fillRect(
-                                            element.x - scrollX * 0.3 + wx,
-                                            element.y + wy,
-                                            windowSize,
-                                            windowSize
-                                        );
-                                    }
-                                }
-                            }
-                        }
+                    else if (element.type === 'cat_house') {
+                        drawCatHouse(element);
+                    }
+                    else if (element.type === 'istanbul_building') {
+                        drawBuilding(element, '#ffcc00');
+                    }
+                    else if (element.type === 'building') {
+                        drawBuilding(element, '#ffff00');
                     }
                 }
             });
         }
         
-        // Draw platforms
+        // Draw moon with phases
+        function drawMoon(element) {
+            const x = element.x - scrollX * 0.1;
+            const y = element.y;
+            const radius = element.width / 2;
+            
+            // Moon glow
+            ctx.shadowColor = 'rgba(255, 255, 200, 0.3)';
+            ctx.shadowBlur = 40;
+            ctx.fillStyle = '#f0f0f0';
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // Moon phase
+            ctx.fillStyle = '#0a0a2a';
+            const phase = gameState.moonPhase;
+            if (phase < 1) {
+                // Waxing crescent
+                ctx.beginPath();
+                ctx.arc(x + radius * 0.5, y, radius * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (phase < 2) {
+                // Half moon
+                ctx.fillRect(x, y - radius, radius, radius * 2);
+            } else if (phase < 3) {
+                // Waning gibbous
+                ctx.beginPath();
+                ctx.arc(x - radius * 0.5, y, radius * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Draw tree
+        function drawTree(element) {
+            const treeX = element.x - scrollX * 0.3;
+            const treeY = element.y + element.height;
+            
+            // Tree trunk
+            ctx.fillStyle = '#5a3a1a';
+            ctx.fillRect(
+                treeX + element.width/2 - 5,
+                treeY - element.height * 0.7,
+                10,
+                element.height * 0.7
+            );
+            
+            // Tree foliage
+            ctx.fillStyle = element.color;
+            for (let i = 0; i < 3; i++) {
+                const layerY = treeY - element.height + (i * 20);
+                const layerWidth = element.width - (i * 10);
+                const layerHeight = 40 - (i * 5);
+                
+                ctx.beginPath();
+                ctx.arc(
+                    treeX + element.width/2,
+                    layerY,
+                    layerWidth/2,
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+        }
+        
+        // Draw mountain
+        function drawMountain(element) {
+            const mountainX = element.x - scrollX * 0.3;
+            ctx.beginPath();
+            ctx.moveTo(mountainX, element.y + element.height);
+            ctx.lineTo(mountainX + element.width / 2, element.y);
+            ctx.lineTo(mountainX + element.width, element.y + element.height);
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        // Draw wave
+        function drawWave(element) {
+            const waveX = element.x - scrollX * 0.3;
+            ctx.beginPath();
+            ctx.ellipse(
+                waveX + element.width / 2,
+                element.y + element.height / 2,
+                element.width / 2,
+                element.height / 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+        
+        // Draw cat house
+        function drawCatHouse(element) {
+            const houseX = element.x - scrollX * 0.3;
+            const houseY = element.y;
+            
+            // House base
+            ctx.fillStyle = '#5a4a3a';
+            ctx.fillRect(houseX, houseY, element.width, element.height);
+            
+            // Roof
+            ctx.fillStyle = '#7a5a4a';
+            ctx.beginPath();
+            ctx.moveTo(houseX - 10, houseY);
+            ctx.lineTo(houseX + element.width/2, houseY - 40);
+            ctx.lineTo(houseX + element.width + 10, houseY);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Door
+            ctx.fillStyle = '#3a2a1a';
+            ctx.fillRect(houseX + element.width/2 - 10, houseY + element.height - 40, 20, 40);
+            
+            // Windows
+            ctx.fillStyle = '#ffffaa';
+            ctx.fillRect(houseX + 20, houseY + 20, 20, 20);
+            ctx.fillRect(houseX + element.width - 40, houseY + 20, 20, 20);
+        }
+        
+        // Draw building
+        function drawBuilding(element, windowColor) {
+            const buildingX = element.x - scrollX * 0.3;
+            ctx.fillStyle = element.color;
+            ctx.fillRect(buildingX, element.y, element.width, element.height);
+            
+            // Add windows
+            if (element.height > 60) {
+                ctx.fillStyle = windowColor;
+                const windowSize = 8;
+                const windowSpacing = 15;
+                
+                for (let wx = 5; wx < element.width - windowSize; wx += windowSpacing) {
+                    for (let wy = 10; wy < element.height - windowSize; wy += windowSpacing) {
+                        if (Math.random() > 0.4) {
+                            ctx.fillRect(
+                                buildingX + wx,
+                                element.y + wy,
+                                windowSize,
+                                windowSize
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Draw platforms - FIXED: Only draw grass on top surface
         function drawPlatforms() {
             platforms.forEach(platform => {
-                // Only draw platforms in view
                 if (platform.x - scrollX < canvas.width && platform.x - scrollX + platform.width > 0) {
                     // Platform base
-                    ctx.fillStyle = platform.color;
+                    ctx.fillStyle = platform.secret ? platform.color + '80' : platform.color;
                     ctx.fillRect(
                         platform.x - scrollX,
                         platform.y,
@@ -1601,8 +2203,8 @@
                         platform.height
                     );
                     
-                    // Platform top (grass/dirt effect)
-                    ctx.fillStyle = platform.grassColor || '#44aa44';
+                    // Platform top (grass/dirt effect) - ONLY ON TOP
+                    ctx.fillStyle = platform.secret ? '#ffcc00' : platform.grassColor;
                     ctx.fillRect(
                         platform.x - scrollX,
                         platform.y,
@@ -1610,21 +2212,46 @@
                         5
                     );
                     
-                    // Platform texture
+                    // Platform side texture - only on sides, not top
                     ctx.fillStyle = platform.color === '#333' ? '#226622' : 
                                    platform.color === '#554433' ? '#443322' :
-                                   platform.color === '#443322' ? '#332211' :
+                                   platform.color === '#332211' ? '#221100' :
                                    platform.color === '#665544' ? '#554433' :
                                    platform.color === '#334455' ? '#223344' :
+                                   platform.color === '#443355' ? '#332244' :
                                    platform.color === '#554466' ? '#443355' : '#444';
                     
-                    for (let i = 0; i < platform.width; i += 10) {
+                    // Draw side texture only on vertical sides
+                    for (let i = 5; i < platform.height - 5; i += 10) {
+                        // Left side
                         ctx.fillRect(
-                            platform.x - scrollX + i,
-                            platform.y + 5,
+                            platform.x - scrollX,
+                            platform.y + i,
                             5,
-                            platform.height - 5
+                            5
                         );
+                        // Right side
+                        ctx.fillRect(
+                            platform.x - scrollX + platform.width - 5,
+                            platform.y + i,
+                            5,
+                            5
+                        );
+                    }
+                    
+                    // Secret platform glow
+                    if (platform.secret) {
+                        ctx.shadowColor = '#ffcc00';
+                        ctx.shadowBlur = 10;
+                        ctx.strokeStyle = '#ffcc00';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(
+                            platform.x - scrollX,
+                            platform.y,
+                            platform.width,
+                            platform.height
+                        );
+                        ctx.shadowBlur = 0;
                     }
                 }
             });
@@ -1633,205 +2260,230 @@
         // Draw obstacles
         function drawObstacles() {
             obstacles.forEach(obstacle => {
-                if (obstacle.x - scrollX < canvas.width && obstacle.x - scrollX + obstacle.width > 0) {
-                    // Skip if destroyed
-                    if (obstacle.destroyed) return;
-                    
-                    // Obstacle body
+                if (!obstacle.destroyed && obstacle.x - scrollX < canvas.width && obstacle.x - scrollX + obstacle.width > 0) {
                     ctx.fillStyle = obstacle.color;
                     
                     if (obstacle.type === 'car') {
-                        // Draw car
+                        drawCar(obstacle);
+                    } else if (obstacle.type === 'tree') {
+                        drawTreeObstacle(obstacle);
+                    } else if (obstacle.type === 'rock') {
+                        drawRock(obstacle);
+                    } else if (obstacle.type === 'lamp') {
+                        drawLamp(obstacle);
+                    } else if (obstacle.type === 'buoy') {
+                        drawBuoy(obstacle);
+                    } else {
+                        // Default spike
                         ctx.fillRect(
                             obstacle.x - scrollX,
                             obstacle.y,
                             obstacle.width,
                             obstacle.height
                         );
-                        
-                        // Car windows
-                        ctx.fillStyle = '#aaddff';
-                        ctx.fillRect(
-                            obstacle.x - scrollX + 5,
-                            obstacle.y + 5,
-                            obstacle.width - 10,
-                            15
-                        );
-                        
-                        // Car wheels
-                        ctx.fillStyle = '#333333';
-                        ctx.beginPath();
-                        ctx.arc(
-                            obstacle.x - scrollX + 8,
-                            obstacle.y + obstacle.height,
-                            5, 0, Math.PI * 2
-                        );
-                        ctx.arc(
-                            obstacle.x - scrollX + obstacle.width - 8,
-                            obstacle.y + obstacle.height,
-                            5, 0, Math.PI * 2
-                        );
-                        ctx.fill();
-                    }
-                    else if (obstacle.type === 'tree') {
-                        // Draw tree stump
-                        ctx.fillRect(
-                            obstacle.x - scrollX,
-                            obstacle.y,
-                            obstacle.width,
-                            obstacle.height
-                        );
-                        
-                        // Draw tree top
-                        ctx.fillStyle = '#228822';
-                        ctx.beginPath();
-                        ctx.arc(
-                            obstacle.x - scrollX + obstacle.width / 2,
-                            obstacle.y,
-                            obstacle.width * 1.2,
-                            0, Math.PI * 2
-                        );
-                        ctx.fill();
-                    }
-                    else if (obstacle.type === 'rock') {
-                        // Draw rock
-                        ctx.beginPath();
-                        ctx.arc(
-                            obstacle.x - scrollX + obstacle.width / 2,
-                            obstacle.y + obstacle.height / 2,
-                            obstacle.width / 2,
-                            0, Math.PI * 2
-                        );
-                        ctx.fill();
-                    }
-                    else if (obstacle.type === 'buoy') {
-                        // Draw buoy
-                        ctx.beginPath();
-                        ctx.arc(
-                            obstacle.x - scrollX + obstacle.width / 2,
-                            obstacle.y + obstacle.height / 2,
-                            obstacle.width / 2,
-                            0, Math.PI * 2
-                        );
-                        ctx.fill();
-                        
-                        // Buoy stripe
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(
-                            obstacle.x - scrollX + 5,
-                            obstacle.y + obstacle.height / 2 - 2,
-                            obstacle.width - 10,
-                            4
-                        );
-                    }
-                    else if (obstacle.type === 'lamp') {
-                        // Draw lamp post
-                        ctx.fillRect(
-                            obstacle.x - scrollX + obstacle.width / 2 - 5,
-                            obstacle.y,
-                            10,
-                            obstacle.height
-                        );
-                        
-                        // Lamp top
-                        ctx.fillStyle = '#ffffaa';
-                        ctx.beginPath();
-                        ctx.arc(
-                            obstacle.x - scrollX + obstacle.width / 2,
-                            obstacle.y,
-                            15,
-                            0, Math.PI * 2
-                        );
-                        ctx.fill();
-                    }
-                    else {
-                        // Default obstacle (spike)
-                        ctx.fillRect(
-                            obstacle.x - scrollX,
-                            obstacle.y,
-                            obstacle.width,
-                            obstacle.height
-                        );
-                        
-                        // Spike tip
-                        ctx.beginPath();
-                        ctx.moveTo(obstacle.x - scrollX + obstacle.width / 2, obstacle.y - 10);
-                        ctx.lineTo(obstacle.x - scrollX, obstacle.y);
-                        ctx.lineTo(obstacle.x - scrollX + obstacle.width, obstacle.y);
-                        ctx.closePath();
-                        ctx.fillStyle = '#ff0000';
-                        ctx.fill();
                     }
                     
-                    // Danger symbol for non-car obstacles (if not in destruction mode)
-                    if (obstacle.type !== 'car' && !gameState.destructionMode) {
+                    // Show health for tough obstacles
+                    if (obstacle.health > 1) {
                         ctx.fillStyle = '#ffffff';
                         ctx.font = 'bold 12px Arial';
                         ctx.textAlign = 'center';
                         ctx.fillText(
-                            '!',
+                            obstacle.health.toString(),
                             obstacle.x - scrollX + obstacle.width / 2,
-                            obstacle.y + obstacle.height / 2 + 4
+                            obstacle.y - 10
                         );
                     }
                 }
             });
+        }
+        
+        // Draw car
+        function drawCar(obstacle) {
+            ctx.fillRect(
+                obstacle.x - scrollX,
+                obstacle.y,
+                obstacle.width,
+                obstacle.height
+            );
+            
+            // Windows
+            ctx.fillStyle = '#aaddff';
+            ctx.fillRect(
+                obstacle.x - scrollX + 5,
+                obstacle.y + 5,
+                obstacle.width - 10,
+                15
+            );
+            
+            // Wheels
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.arc(
+                obstacle.x - scrollX + 8,
+                obstacle.y + obstacle.height,
+                6, 0, Math.PI * 2
+            );
+            ctx.arc(
+                obstacle.x - scrollX + obstacle.width - 8,
+                obstacle.y + obstacle.height,
+                6, 0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+        
+        // Draw tree obstacle
+        function drawTreeObstacle(obstacle) {
+            // Trunk
+            ctx.fillRect(
+                obstacle.x - scrollX,
+                obstacle.y,
+                obstacle.width,
+                obstacle.height
+            );
+            
+            // Leaves
+            ctx.fillStyle = '#228822';
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.arc(
+                    obstacle.x - scrollX + obstacle.width / 2,
+                    obstacle.y - i * 15,
+                    obstacle.width * (1 - i * 0.2),
+                    0, Math.PI * 2
+                );
+                ctx.fill();
+            }
+        }
+        
+        // Draw rock
+        function drawRock(obstacle) {
+            ctx.beginPath();
+            ctx.ellipse(
+                obstacle.x - scrollX + obstacle.width / 2,
+                obstacle.y + obstacle.height / 2,
+                obstacle.width / 2,
+                obstacle.height / 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+        
+        // Draw lamp
+        function drawLamp(obstacle) {
+            // Post
+            ctx.fillRect(
+                obstacle.x - scrollX + obstacle.width / 2 - 4,
+                obstacle.y,
+                8,
+                obstacle.height
+            );
+            
+            // Light
+            ctx.fillStyle = '#ffffaa';
+            ctx.shadowColor = '#ffffaa';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.arc(
+                obstacle.x - scrollX + obstacle.width / 2,
+                obstacle.y,
+                20, 0, Math.PI * 2
+            );
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        // Draw buoy
+        function drawBuoy(obstacle) {
+            ctx.beginPath();
+            ctx.arc(
+                obstacle.x - scrollX + obstacle.width / 2,
+                obstacle.y + obstacle.height / 2,
+                obstacle.width / 2,
+                0, Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Stripe
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(
+                obstacle.x - scrollX + 5,
+                obstacle.y + obstacle.height / 2 - 2,
+                obstacle.width - 10,
+                4
+            );
         }
         
         // Draw collectibles
         function drawCollectibles() {
             collectibles.forEach(star => {
                 if (!star.collected && star.x - scrollX < canvas.width && star.x - scrollX + star.size > 0) {
-                    // Update pulse animation
                     star.pulse += 0.1;
                     const pulseSize = star.size + Math.sin(star.pulse) * 2;
                     
-                    // Draw star with glow
-                    ctx.shadowColor = star.color;
-                    ctx.shadowBlur = 10;
-                    
-                    // Star body
-                    ctx.fillStyle = star.color;
-                    ctx.beginPath();
-                    
-                    // Draw 5-point star
-                    const spikes = 5;
-                    const outerRadius = pulseSize;
-                    const innerRadius = pulseSize / 2;
-                    const centerX = star.x - scrollX + star.size / 2;
-                    const centerY = star.y + star.size / 2;
-                    
-                    for (let i = 0; i < spikes * 2; i++) {
-                        const radius = i % 2 === 0 ? outerRadius : innerRadius;
-                        const angle = (i * Math.PI) / spikes;
-                        const x = centerX + Math.cos(angle) * radius;
-                        const y = centerY + Math.sin(angle) * radius;
-                        
-                        if (i === 0) {
-                            ctx.moveTo(x, y);
-                        } else {
-                            ctx.lineTo(x, y);
-                        }
+                    // Glow effect
+                    if (star.glow) {
+                        ctx.shadowColor = star.color;
+                        ctx.shadowBlur = 15;
                     }
                     
-                    ctx.closePath();
+                    // Star body
+                    ctx.fillStyle = star.secret ? '#ffcc00' : star.color;
+                    drawStar(
+                        star.x - scrollX + star.size / 2,
+                        star.y + star.size / 2,
+                        5,
+                        pulseSize / 2,
+                        pulseSize / 4
+                    );
                     ctx.fill();
                     ctx.shadowBlur = 0;
                     
-                    // Star center
+                    // Center
                     ctx.fillStyle = '#ffffff';
                     ctx.beginPath();
-                    ctx.arc(centerX, centerY, pulseSize / 4, 0, Math.PI * 2);
+                    ctx.arc(
+                        star.x - scrollX + star.size / 2,
+                        star.y + star.size / 2,
+                        pulseSize / 6,
+                        0, Math.PI * 2
+                    );
                     ctx.fill();
                 }
             });
+        }
+        
+        // Draw star shape
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            let step = Math.PI / spikes;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+                
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
         }
         
         // Draw signs
         function drawSigns() {
             signs.forEach(sign => {
                 if (sign.x - scrollX < canvas.width && sign.x - scrollX > 0) {
-                    // Draw sign post
+                    // Post
                     ctx.fillStyle = '#ffcc00';
                     ctx.fillRect(
                         sign.x - scrollX - 2,
@@ -1840,18 +2492,18 @@
                         40
                     );
                     
-                    // Draw sign board
-                    ctx.fillStyle = sign.color || '#ffcc00';
+                    // Sign board
+                    ctx.fillStyle = sign.color;
                     ctx.fillRect(
-                        sign.x - scrollX - (sign.small ? 30 : 60),
+                        sign.x - scrollX - (sign.important ? 80 : 60),
                         canvas.height - 80,
-                        sign.small ? 60 : 120,
+                        sign.important ? 160 : 120,
                         40
                     );
                     
-                    // Draw sign text
+                    // Text
                     ctx.fillStyle = '#000000';
-                    ctx.font = sign.small ? 'bold 10px Arial' : 'bold 12px Arial';
+                    ctx.font = sign.important ? 'bold 14px Arial' : 'bold 12px Arial';
                     ctx.textAlign = 'center';
                     
                     const lines = sign.text.split('\n');
@@ -1859,40 +2511,85 @@
                         ctx.fillText(
                             line,
                             sign.x - scrollX,
-                            canvas.height - 65 + index * (sign.small ? 10 : 12)
+                            canvas.height - 65 + index * (sign.important ? 16 : 14)
                         );
                     });
                 }
             });
         }
         
-        // Draw player (True Night the black cat) with sleep animation and destruction mode
+        // Draw particles
+        function drawParticles() {
+            gameState.particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x - scrollX, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+        }
+        
+        // Draw trail
+        function drawTrail() {
+            player.trail.forEach((point, i) => {
+                ctx.globalAlpha = point.alpha;
+                ctx.fillStyle = point.color;
+                ctx.fillRect(
+                    point.x - scrollX,
+                    point.y,
+                    player.width * (1 - i / player.trail.length),
+                    player.height * (1 - i / player.trail.length)
+                );
+            });
+            ctx.globalAlpha = 1;
+        }
+        
+        // Draw player
         function drawPlayer() {
             if (player.sleeping) {
                 drawSleepingCat();
                 return;
             }
             
-            // Draw glow effect if in destruction mode
+            // Glow effect
             if (player.glowing) {
-                ctx.shadowColor = '#ff00ff';
-                ctx.shadowBlur = 15 + Math.sin(player.glowPhase) * 5;
+                ctx.shadowColor = gameState.abilities.shieldActive ? '#00aaff' : '#00ff00';
+                ctx.shadowBlur = 20;
+            } else if (gameState.abilities.shieldActive) {
+                ctx.shadowColor = '#00aaff';
+                ctx.shadowBlur = 15;
             }
             
-            // Draw shadow
+            // Shield effect
+            if (gameState.abilities.shieldActive) {
+                ctx.strokeStyle = '#00aaff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(
+                    player.x - scrollX + player.width / 2,
+                    player.y + player.height / 2,
+                    player.width,
+                    0, Math.PI * 2
+                );
+                ctx.stroke();
+            }
+            
+            // Shadow
             ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
             ctx.beginPath();
             ctx.ellipse(
                 player.x - scrollX + player.width / 2,
-                player.y + player.height + 2,
+                player.y + player.height + 5,
                 player.width / 2,
                 player.height / 6,
                 0, 0, Math.PI * 2
             );
             ctx.fill();
             
-            // Draw cat body
-            ctx.fillStyle = player.glowing ? '#ff00ff' : '#000000';
+            // Body
+            ctx.fillStyle = player.glowing ? '#00ff00' : 
+                           gameState.abilities.shieldActive ? '#00aaff' : '#000000';
             ctx.fillRect(
                 player.x - scrollX,
                 player.y,
@@ -1900,104 +2597,115 @@
                 player.height
             );
             
-            // Draw cat ears
-            ctx.fillStyle = player.glowing ? '#ff88ff' : '#000000';
+            // Ears
+            ctx.fillStyle = player.glowing ? '#88ff88' : 
+                           gameState.abilities.shieldActive ? '#88ccff' : '#222222';
+            drawEars();
+            
+            // Tail
+            drawTail();
+            
+            // Eyes
+            drawEyes();
+            
+            // Paws
+            if ((Math.abs(player.velocityX) > 0.5 || !player.grounded) && !player.sleeping) {
+                drawPaws();
+            }
+            
+            // Reset shadow
+            ctx.shadowBlur = 0;
+        }
+        
+        // Draw ears
+        function drawEars() {
             ctx.beginPath();
             ctx.moveTo(player.x - scrollX, player.y);
-            ctx.lineTo(player.x - scrollX - 5, player.y - 10);
-            ctx.lineTo(player.x - scrollX + 5, player.y - 3);
+            ctx.lineTo(player.x - scrollX - 6, player.y - 12);
+            ctx.lineTo(player.x - scrollX + 6, player.y - 6);
             ctx.closePath();
             ctx.fill();
             
             ctx.beginPath();
             ctx.moveTo(player.x - scrollX + player.width, player.y);
-            ctx.lineTo(player.x - scrollX + player.width + 5, player.y - 10);
-            ctx.lineTo(player.x - scrollX + player.width - 5, player.y - 3);
+            ctx.lineTo(player.x - scrollX + player.width + 6, player.y - 12);
+            ctx.lineTo(player.x - scrollX + player.width - 6, player.y - 6);
             ctx.closePath();
             ctx.fill();
-            
-            // Draw cat tail
-            ctx.strokeStyle = player.glowing ? '#ff88ff' : '#000000';
-            ctx.lineWidth = 3;
+        }
+        
+        // Draw tail
+        function drawTail() {
+            ctx.strokeStyle = player.glowing ? '#88ff88' : 
+                             gameState.abilities.shieldActive ? '#88ccff' : '#222222';
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(player.x - scrollX + (player.facingRight ? 0 : player.width), player.y + player.height - 5);
+            ctx.moveTo(player.x - scrollX + (player.facingRight ? 0 : player.width), 
+                      player.y + player.height - 5);
             
-            // Curved tail
-            const tailWave = Math.sin(gameState.gameTime * 5) * 2;
-            for (let i = 1; i <= 5; i++) {
-                const tailX = player.x - scrollX + (player.facingRight ? -i * 4 : player.width + i * 4);
-                const tailY = player.y + player.height - 5 - i * 3 + tailWave;
+            const tailWave = Math.sin(gameState.gameTime * 8) * 3;
+            for (let i = 1; i <= 6; i++) {
+                const tailX = player.x - scrollX + (player.facingRight ? -i * 5 : player.width + i * 5);
+                const tailY = player.y + player.height - 5 - i * 4 + tailWave;
                 ctx.lineTo(tailX, tailY);
             }
             ctx.stroke();
-            
-            // Draw cat eyes (glow in the dark, different color in destruction mode)
-            const eyeY = player.y + 5;
-            const leftEyeX = player.x - scrollX + 4;
-            const rightEyeX = player.x - scrollX + player.width - 4;
+        }
+        
+        // Draw eyes
+        function drawEyes() {
+            const eyeY = player.y + 8;
+            const leftEyeX = player.x - scrollX + 6;
+            const rightEyeX = player.x - scrollX + player.width - 6;
             
             // Eye glow
-            ctx.fillStyle = player.sleeping ? '#666666' : (player.glowing ? '#ffffff' : '#00ffff');
+            ctx.fillStyle = player.sleeping ? '#666' : 
+                           player.glowing ? '#ffffff' : 
+                           gameState.abilities.shieldActive ? '#ffffff' : '#00ffff';
             ctx.beginPath();
-            ctx.arc(leftEyeX, eyeY, 3, 0, Math.PI * 2);
-            ctx.arc(rightEyeX, eyeY, 3, 0, Math.PI * 2);
+            ctx.arc(leftEyeX, eyeY, 4, 0, Math.PI * 2);
+            ctx.arc(rightEyeX, eyeY, 4, 0, Math.PI * 2);
             ctx.fill();
             
-            // Eye pupils (closed if sleeping)
+            // Pupils
             if (!player.sleeping) {
                 ctx.fillStyle = '#000000';
                 const lookDirection = player.facingRight ? 1 : -1;
                 ctx.beginPath();
-                ctx.arc(leftEyeX + lookDirection, eyeY, 1.5, 0, Math.PI * 2);
-                ctx.arc(rightEyeX + lookDirection, eyeY, 1.5, 0, Math.PI * 2);
+                ctx.arc(leftEyeX + lookDirection, eyeY, 2, 0, Math.PI * 2);
+                ctx.arc(rightEyeX + lookDirection, eyeY, 2, 0, Math.PI * 2);
                 ctx.fill();
             }
+        }
+        
+        // Draw paws
+        function drawPaws() {
+            ctx.fillStyle = player.glowing ? '#88ff88' : 
+                           gameState.abilities.shieldActive ? '#88ccff' : '#333333';
+            const pawOffset = Math.sin(gameState.gameTime * 15) * 3;
             
-            // Draw paws when moving
-            if ((Math.abs(player.velocityX) > 0.5 || !player.grounded) && !player.sleeping) {
-                ctx.fillStyle = player.glowing ? '#ff88ff' : '#333333';
-                const pawOffset = Math.sin(gameState.gameTime * 10) * 2;
-                
-                // Front paw
-                ctx.fillRect(
-                    player.x - scrollX + (player.facingRight ? player.width - 3 : 0),
-                    player.y + player.height - 5 + pawOffset,
-                    3,
-                    5
-                );
-                
-                // Back paw
-                ctx.fillRect(
-                    player.x - scrollX + (player.facingRight ? 0 : player.width - 3),
-                    player.y + player.height - 5 - pawOffset,
-                    3,
-                    5
-                );
-            }
+            // Front paw
+            ctx.fillRect(
+                player.x - scrollX + (player.facingRight ? player.width - 4 : 0),
+                player.y + player.height - 6 + pawOffset,
+                4,
+                6
+            );
             
-            // Reset shadow if in destruction mode
-            if (player.glowing) {
-                ctx.shadowBlur = 0;
-            }
+            // Back paw
+            ctx.fillRect(
+                player.x - scrollX + (player.facingRight ? 0 : player.width - 4),
+                player.y + player.height - 6 - pawOffset,
+                4,
+                6
+            );
         }
         
         // Draw sleeping cat
         function drawSleepingCat() {
             player.sleepFrame += 0.1;
             
-            // Draw shadow
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-            ctx.beginPath();
-            ctx.ellipse(
-                player.x - scrollX + player.width / 2,
-                player.y + player.height + 2,
-                player.width / 2,
-                player.height / 6,
-                0, 0, Math.PI * 2
-            );
-            ctx.fill();
-            
-            // Draw curled up sleeping cat body
+            // Body
             ctx.fillStyle = '#000000';
             ctx.beginPath();
             ctx.ellipse(
@@ -2009,126 +2717,44 @@
             );
             ctx.fill();
             
-            // Draw Zzz bubble
-            const bubbleY = player.y - 20 + Math.sin(player.sleepFrame) * 2;
-            
-            // Bubble
+            // Zzz bubble
+            const bubbleY = player.y - 25 + Math.sin(player.sleepFrame) * 3;
             ctx.fillStyle = 'rgba(255, 255, 200, 0.8)';
             ctx.beginPath();
-            ctx.arc(player.x - scrollX + player.width / 2, bubbleY, 15, 0, Math.PI * 2);
+            ctx.arc(player.x - scrollX + player.width / 2, bubbleY, 18, 0, Math.PI * 2);
             ctx.fill();
             
             // Zzz text
             ctx.fillStyle = '#000000';
-            ctx.font = 'bold 12px Arial';
+            ctx.font = 'bold 14px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText('Zzz', player.x - scrollX + player.width / 2, bubbleY + 3);
+            ctx.fillText('Zzz', player.x - scrollX + player.width / 2, bubbleY + 5);
             
             // Closed eyes
             ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(player.x - scrollX + 3, player.y + 6);
-            ctx.lineTo(player.x - scrollX + 9, player.y + 6);
-            ctx.moveTo(player.x - scrollX + player.width - 9, player.y + 6);
-            ctx.lineTo(player.x - scrollX + player.width - 3, player.y + 6);
+            ctx.moveTo(player.x - scrollX + 4, player.y + 8);
+            ctx.lineTo(player.x - scrollX + 10, player.y + 8);
+            ctx.moveTo(player.x - scrollX + player.width - 10, player.y + 8);
+            ctx.lineTo(player.x - scrollX + player.width - 4, player.y + 8);
             ctx.stroke();
         }
         
-        // Start death animation (Sonic-style)
-        function startDeathAnimation() {
-            gameState.died = true;
-            gameState.deathAnimation = 0;
-            gameState.deathJump = -15; // Strong initial jump
-            player.velocityY = gameState.deathJump;
-            player.grounded = false;
-        }
-        
-        // Update death animation
-        function updateDeathAnimation() {
-            gameState.deathAnimation += 1/60;
-            
-            // Apply gravity
-            player.velocityY += player.gravity;
-            player.y += player.velocityY;
-            
-            // Keep moving forward slightly
-            player.x += 2;
-            
-            // Camera follows
-            const targetScrollX = player.x - canvas.width / 3;
-            if (player.x > canvas.width / 3) {
-                scrollX += (targetScrollX - scrollX) * 0.1;
-            }
-            
-            // Check if fell off bottom
-            if (player.y > canvas.height + 100) {
-                gameState.lives--;
-                if (gameState.lives <= 0) {
-                    endGame();
-                } else {
-                    // Reset player
-                    gameState.died = false;
-                    resetPlayer();
-                }
-            }
-        }
-        
-        // Draw death animation
-        function drawDeathAnimation() {
-            // Draw spinning cat (Sonic-style death)
-            ctx.save();
-            ctx.translate(player.x - scrollX + player.width / 2, player.y + player.height / 2);
-            ctx.rotate(gameState.deathAnimation * 10);
-            
-            // Draw cat body (rotated)
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(-player.width / 2, -player.height / 2, player.width, player.height);
-            
-            // Draw distressed eyes
-            ctx.fillStyle = '#ff0000';
-            ctx.beginPath();
-            ctx.arc(-3, -2, 2, 0, Math.PI * 2);
-            ctx.arc(3, -2, 2, 0, Math.PI * 2);
-            ctx.fill();
-            
-            ctx.restore();
-            
-            // Draw stars around dying cat
-            for (let i = 0; i < 5; i++) {
-                const angle = gameState.deathAnimation * 5 + (i * Math.PI * 2 / 5);
-                const radius = 30;
-                const starX = player.x - scrollX + player.width / 2 + Math.cos(angle) * radius;
-                const starY = player.y + player.height / 2 + Math.sin(angle) * radius;
-                
-                ctx.fillStyle = '#ffff00';
-                ctx.beginPath();
-                ctx.arc(starX, starY, 3, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-        
-        // Draw distance progress
-        function drawDistanceProgress() {
-            const progress = (gameState.distance / gameState.maxDistance) * 100;
-            document.getElementById('distanceProgress').style.width = `${progress}%`;
-        }
-        
-        // Handle keyboard input and track idle time
+        // Handle input
         const keys = {};
         let lastKeyTime = Date.now();
         
         function handleInput() {
             const currentTime = Date.now();
             
-            // Check if any key is pressed
+            // Check for any key press
             let anyKeyPressed = false;
             for (const key in keys) {
                 if (keys[key]) {
                     anyKeyPressed = true;
                     lastKeyTime = currentTime;
                     
-                    // Wake up if sleeping
                     if (player.sleeping) {
                         player.sleeping = false;
                         sleepIndicator.style.display = 'none';
@@ -2136,17 +2762,14 @@
                 }
             }
             
-            // NEW: Activate destruction mode when Ä key is pressed
-            if (keys['ä'] || keys['Ä'] || keys['"'] || keys[':']) {
-                // Note: "Ä" key might be detected as different keys on different keyboards
-                // We check for multiple possibilities
-                if (!gameState.destructionMode) {
-                    gameState.destructionMode = true;
-                    gameState.destructionTime = 8; // 8 seconds
+            // Activate destruction mode
+            if ((keys['g'] || keys['G']) && powerUpCooldowns.destruction <= 0) {
+                if (!gameState.destructionMode && gameState.stars >= 5) {
+                    activateDestructionMode();
                 }
             }
             
-            // If player is sleeping, don't process movement
+            // Sleeping or dead? Don't process movement
             if (player.sleeping || gameState.died) return;
             
             // Horizontal movement
@@ -2162,117 +2785,138 @@
             }
             
             // Jump
-            if ((keys[' '] || keys['ArrowUp'] || keys['w']) && player.grounded) {
+            if ((keys[' '] || keys['ArrowUp'] || keys['w']) && gameState.abilities.jumpsLeft > 0) {
                 player.velocityY = player.jumpForce;
                 player.grounded = false;
+                gameState.abilities.jumpsLeft--;
+                
+                // Jump particles
+                createParticles(player.x + player.width / 2, player.y + player.height, 5, '#ffcc00');
             }
             
-            // Camera follows player
+            // Camera follows
             const targetScrollX = player.x - canvas.width / 3;
             if (player.x > canvas.width / 3) {
                 scrollX += (targetScrollX - scrollX) * 0.1;
             }
             
-            // Keep scroll within bounds
+            // Keep scroll in bounds
             scrollX = Math.max(0, Math.min(scrollX, levelLength - canvas.width));
         }
         
-        // Check idle status for sleep animation
-        function checkIdleStatus() {
-            const currentTime = Date.now();
-            const idleSeconds = (currentTime - lastKeyTime) / 1000;
-            
-            if (idleSeconds > 10 && !player.sleeping && !gameState.died && player.grounded) {
-                player.sleeping = true;
-                sleepIndicator.style.display = 'block';
+        // Create particles
+        function createParticles(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                gameState.particles.push({
+                    x: x,
+                    y: y,
+                    size: 2 + Math.random() * 4,
+                    color: color,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6 - 2,
+                    life: 1.0
+                });
             }
-            
-            // Update idle time in game state for UI
-            gameState.idleTime = idleSeconds;
         }
         
-        // Update physics with weaker gravity
+        // Update physics
         function updatePhysics() {
-            // Apply weaker gravity
+            // Apply gravity
             player.velocityY += player.gravity;
-            
-            // Cap fall speed
-            if (player.velocityY > 10) player.velocityY = 10;
+            if (player.velocityY > 12) player.velocityY = 12;
             
             // Update position
             player.x += player.velocityX;
             player.y += player.velocityY;
             
-            // Keep player in bounds horizontally
-            if (player.x < 50) {
-                player.x = 50;
-            }
+            // Keep player in bounds
+            if (player.x < 50) player.x = 50;
             
-            // Check if player fell off the bottom
+            // Check if fell
             if (player.y > canvas.height && !gameState.died) {
                 loseLife();
                 resetPlayer();
+                return;
             }
             
-            // Reset grounded state
+            // Reset grounded
             player.grounded = false;
             
-            // Check platform collisions
+            // Platform collisions
             platforms.forEach(platform => {
                 if (player.x < platform.x + platform.width &&
                     player.x + player.width > platform.x &&
                     player.y < platform.y + platform.height &&
                     player.y + player.height > platform.y) {
                     
-                    // Top collision
                     if (player.velocityY > 0 && player.y + player.height - player.velocityY <= platform.y) {
                         player.y = platform.y - player.height;
                         player.velocityY = 0;
                         player.grounded = true;
-                    }
-                    // Bottom collision
-                    else if (player.velocityY < 0) {
-                        player.y = platform.y + platform.height;
-                        player.velocityY = 0;
-                    }
-                    // Side collision
-                    else {
-                        if (player.velocityX > 0) {
-                            player.x = platform.x - player.width;
-                        } else if (player.velocityX < 0) {
-                            player.x = platform.x + platform.width;
+                        
+                        // Landing particles
+                        if (!platform.secret) {
+                            createParticles(player.x + player.width / 2, player.y + player.height, 3, '#44aa44');
                         }
-                        player.velocityX = 0;
                     }
                 }
             });
         }
         
-        // Update collectibles
+        // Update collectibles with combo system
         function updateCollectibles() {
             collectibles.forEach(star => {
-                if (!star.collected) {
-                    // Check collision with player
-                    if (player.x < star.x + star.size &&
-                        player.x + player.width > star.x &&
-                        player.y < star.y + star.size &&
-                        player.y + player.height > star.y) {
-                        
-                        star.collected = true;
-                        gameState.stars++;
-                        gameState.score += 100;
-                        
-                        // Speed boost if enough stars collected
-                        if (gameState.stars % 10 === 0) {
-                            gameState.speed += 0.2;
-                            player.speed = 3 + gameState.speed;
-                        }
+                if (!star.collected && 
+                    player.x < star.x + star.size &&
+                    player.x + player.width > star.x &&
+                    player.y < star.y + star.size &&
+                    player.y + player.height > star.y) {
+                    
+                    star.collected = true;
+                    gameState.stars++;
+                    gameState.score += 100 * gameState.combo;
+                    
+                    // Update combo
+                    comboTimer.active = true;
+                    comboTimer.time = comboTimer.max;
+                    gameState.combo = Math.min(gameState.combo + 0.5, 10);
+                    gameState.comboMax = Math.max(gameState.comboMax, gameState.combo);
+                    
+                    // Show combo indicator
+                    comboIndicator.style.display = 'flex';
+                    document.getElementById('comboCount').textContent = `x${gameState.combo.toFixed(1)}`;
+                    
+                    // Speed boost
+                    if (gameState.stars % 10 === 0) {
+                        gameState.speed += 0.3;
+                    }
+                    
+                    // Collection particles
+                    createParticles(star.x + star.size / 2, star.y + star.size / 2, 8, star.color);
+                    
+                    // Combo popup for high combos
+                    if (gameState.combo >= 3) {
+                        createComboPopup(star.x, star.y, `x${gameState.combo.toFixed(1)} COMBO!`);
                     }
                 }
             });
         }
         
-        // Check collisions with obstacles
+        // Create combo popup
+        function createComboPopup(x, y, text) {
+            const popup = document.createElement('div');
+            popup.className = 'combo-popup';
+            popup.textContent = text;
+            popup.style.left = `${x - scrollX}px`;
+            popup.style.top = `${y}px`;
+            gameContainer.appendChild(popup);
+            
+            setTimeout(() => {
+                popup.remove();
+            }, 1000);
+        }
+        
+        // Check collisions
         function checkCollisions() {
             obstacles.forEach(obstacle => {
                 if (!obstacle.destroyed && 
@@ -2281,46 +2925,149 @@
                     player.y < obstacle.y + obstacle.height &&
                     player.y + player.height > obstacle.y) {
                     
-                    // NEW: If in destruction mode, destroy the obstacle instead of losing life
+                    // Shield protects from damage
+                    if (gameState.abilities.shieldActive) {
+                        createParticles(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, 10, '#00aaff');
+                        return;
+                    }
+                    
+                    // Destruction mode destroys obstacles
                     if (gameState.destructionMode && obstacle.destroyable) {
-                        obstacle.destroyed = true;
-                        gameState.obstaclesDestroyed++;
-                        
-                        // Add score for destroying obstacle
-                        gameState.score += 50;
-                        
-                        // Create destruction effect
-                        createDestructionEffect(obstacle);
+                        obstacle.health--;
+                        if (obstacle.health <= 0) {
+                            obstacle.destroyed = true;
+                            gameState.obstaclesDestroyed++;
+                            gameState.score += 200;
+                            
+                            // Destruction particles
+                            createParticles(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, 15, '#ff0000');
+                        } else {
+                            // Hit particles
+                            createParticles(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, 8, '#ff5555');
+                        }
                     } else {
-                        // Player hit obstacle (normal mode)
+                        // Normal hit - lose life
                         loseLife();
                     }
                 }
             });
         }
         
-        // Create destruction effect when obstacle is destroyed
-        function createDestructionEffect(obstacle) {
-            // Create particle effect
-            for (let i = 0; i < 8; i++) {
-                const particle = {
-                    x: obstacle.x + obstacle.width / 2,
-                    y: obstacle.y + obstacle.height / 2,
-                    size: 2 + Math.random() * 4,
-                    color: obstacle.color,
-                    velocityX: (Math.random() - 0.5) * 8,
-                    velocityY: (Math.random() - 0.5) * 8,
-                    life: 1.0
-                };
-                
-                // Add particle to temporary effects array (would need to implement)
-                // For simplicity, we'll just update the UI
+        // Activate destruction mode
+        function activateDestructionMode() {
+            if (gameState.stars < 5) return;
+            
+            gameState.destructionMode = true;
+            gameState.destructionTime = gameState.powerUps.megaDestruction ? 12 : 8;
+            gameState.stars -= 5;
+            powerUpCooldowns.destruction = 30;
+            
+            // Activation effect
+            createParticles(player.x + player.width / 2, player.y + player.height / 2, 20, '#00ff00');
+        }
+        
+        // Activate speed boost
+        function activateSpeedBoost() {
+            if (powerUpCooldowns.speedBoost > 0) return;
+            
+            gameState.abilities.speedBoost = true;
+            powerUpCooldowns.speedBoost = 10;
+            
+            setTimeout(() => {
+                gameState.abilities.speedBoost = false;
+            }, 5000);
+            
+            createParticles(player.x + player.width / 2, player.y + player.height / 2, 15, '#ffcc00');
+        }
+        
+        // Activate shield
+        function activateShield() {
+            if (powerUpCooldowns.shield > 0) return;
+            
+            gameState.abilities.shieldActive = true;
+            gameState.abilities.shieldTime = 5;
+            powerUpCooldowns.shield = 20;
+            
+            createParticles(player.x + player.width / 2, player.y + player.height / 2, 20, '#00aaff');
+        }
+        
+        // Show notification
+        function showNotification(text) {
+            notification.textContent = text;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 2000);
+        }
+        
+        // Lose life
+        function loseLife() {
+            gameState.lives--;
+            updateLivesUI();
+            
+            // Reset combo
+            gameState.combo = 1;
+            comboIndicator.style.display = 'none';
+            
+            if (gameState.lives <= 0) {
+                startDeathAnimation();
+            } else {
+                resetPlayer();
             }
         }
         
-        // Reset player position after death
+        // Start death animation
+        function startDeathAnimation() {
+            gameState.died = true;
+            gameState.deathAnimation = 0;
+            player.velocityY = -15;
+            
+            // Death particles
+            createParticles(player.x + player.width / 2, player.y + player.height / 2, 25, '#ff3366');
+        }
+        
+        // Update death animation
+        function updateDeathAnimation() {
+            gameState.deathAnimation += 1/60;
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+            player.x += 3;
+            
+            if (player.y > canvas.height + 100) {
+                endGame();
+            }
+        }
+        
+        // Draw death animation
+        function drawDeathAnimation() {
+            ctx.save();
+            ctx.translate(player.x - scrollX + player.width / 2, player.y + player.height / 2);
+            ctx.rotate(gameState.deathAnimation * 10);
+            
+            // Spinning cat
+            ctx.fillStyle = '#ff3366';
+            ctx.fillRect(-player.width / 2, -player.height / 2, player.width, player.height);
+            
+            // X eyes
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-4, -2);
+            ctx.lineTo(-8, -6);
+            ctx.moveTo(-8, -2);
+            ctx.lineTo(-4, -6);
+            ctx.moveTo(4, -2);
+            ctx.lineTo(8, -6);
+            ctx.moveTo(8, -2);
+            ctx.lineTo(4, -6);
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+        
+        // Reset player
         function resetPlayer() {
-            // Position player a bit back from where they died
             player.x = Math.max(50, scrollX - 100);
             player.y = 200;
             player.velocityX = 0;
@@ -2328,38 +3075,85 @@
             player.grounded = false;
             player.sleeping = false;
             player.glowing = false;
-            sleepIndicator.style.display = 'none';
+            gameState.abilities.speedBoost = false;
+            gameState.abilities.shieldActive = false;
+            gameState.abilities.jumpsLeft = gameState.abilities.doubleJump ? 2 : 1;
             lastKeyTime = Date.now();
         }
         
-        // Lose a life
-        function loseLife() {
-            gameState.lives--;
+        // Check idle status
+        function checkIdleStatus() {
+            const idleSeconds = (Date.now() - lastKeyTime) / 1000;
             
-            if (gameState.lives <= 0) {
-                startDeathAnimation();
-            } else {
-                resetPlayer();
+            if (idleSeconds > 10 && !player.sleeping && !gameState.died && player.grounded) {
+                player.sleeping = true;
+                sleepIndicator.style.display = 'block';
             }
-            
-            updateUI();
         }
         
-        // End game (lose)
+        // Draw distance progress
+        function drawDistanceProgress() {
+            const progress = (gameState.distance / gameState.maxDistance) * 100;
+            document.getElementById('distanceProgress').style.width = `${progress}%`;
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('distanceValue').textContent = `${Math.floor(gameState.distance)}km`;
+            document.getElementById('starsValue').textContent = `${gameState.stars}/${gameState.maxStars}`;
+            document.getElementById('comboValue').textContent = `x${gameState.combo.toFixed(1)}`;
+            
+            let speedText = 'Normal';
+            let speedColor = '#00ffcc';
+            
+            if (gameState.speed >= 2) {
+                speedText = 'Extreme';
+                speedColor = '#ff3366';
+            } else if (gameState.speed >= 1.5) {
+                speedText = 'Fast';
+                speedColor = '#ffcc00';
+            } else if (gameState.speed >= 1.2) {
+                speedText = 'Quick';
+                speedColor = '#44ff44';
+            }
+            
+            document.getElementById('speedValue').textContent = speedText;
+            document.getElementById('speedValue').style.color = speedColor;
+        }
+        
+        // Update lives UI
+        function updateLivesUI() {
+            const container = document.getElementById('livesContainer');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < gameState.lives; i++) {
+                const life = document.createElement('div');
+                life.className = 'life-icon';
+                container.appendChild(life);
+            }
+        }
+        
+        // Update environment indicator
+        function updateEnvironmentIndicator() {
+            const env = gameState.currentEnvironment;
+            document.getElementById('environmentName').textContent = gameState.environments[env].name;
+            document.getElementById('environmentIcon').style.backgroundColor = gameState.environments[env].iconColor;
+        }
+        
+        // End game
         function endGame() {
             gameState.running = false;
             gameState.gameOver = true;
             
-            // Update final stats
+            // Update stats
             document.getElementById('gameOverTitle').textContent = 'JOURNEY ENDED';
             document.getElementById('gameOverTitle').style.color = '#ff3366';
             document.getElementById('finalDistance').textContent = `${Math.floor(gameState.distance)}km`;
             document.getElementById('finalStars').textContent = `${gameState.stars}`;
+            document.getElementById('finalCombo').textContent = `x${gameState.comboMax.toFixed(1)}`;
+            document.getElementById('finalPowers').textContent = `${gameState.obstaclesDestroyed}`;
             document.getElementById('finalTime').textContent = `${Math.floor(gameState.gameTime)}s`;
-            document.getElementById('finalDestroyed').textContent = `${gameState.obstaclesDestroyed}`;
-            document.getElementById('finalEnvironments').textContent = `${gameState.currentEnvironment + 1}/6`;
             
-            // Show game over screen
             gameOverScreen.style.display = 'flex';
         }
         
@@ -2368,64 +3162,44 @@
             gameState.running = false;
             gameState.gameOver = true;
             
-            // Update UI for win
+            // Update stats
             document.getElementById('gameOverTitle').textContent = 'JOURNEY COMPLETE!';
             document.getElementById('gameOverTitle').style.color = '#00ffcc';
             document.querySelector('.game-over-stats').style.borderColor = '#00ffcc';
-            
-            // Update final stats
             document.getElementById('finalDistance').textContent = `${gameState.maxDistance}km`;
             document.getElementById('finalStars').textContent = `${gameState.stars}`;
+            document.getElementById('finalCombo').textContent = `x${gameState.comboMax.toFixed(1)}`;
+            document.getElementById('finalPowers').textContent = `${gameState.obstaclesDestroyed}`;
             document.getElementById('finalTime').textContent = `${Math.floor(gameState.gameTime)}s`;
-            document.getElementById('finalDestroyed').textContent = `${gameState.obstaclesDestroyed}`;
-            document.getElementById('finalEnvironments').textContent = '6/6';
             
-            // Show game over screen (but as win screen)
             gameOverScreen.style.display = 'flex';
-        }
-        
-        // Update UI elements
-        function updateUI() {
-            document.getElementById('distanceValue').textContent = `${Math.floor(gameState.distance)}km`;
-            document.getElementById('livesValue').textContent = gameState.lives;
-            document.getElementById('starsValue').textContent = `${gameState.stars}/${gameState.maxStars}`;
-            
-            if (gameState.speed >= 1.5) {
-                document.getElementById('speedValue').textContent = 'Fast';
-                document.getElementById('speedValue').style.color = '#ffcc00';
-            } else {
-                document.getElementById('speedValue').textContent = 'Normal';
-                document.getElementById('speedValue').style.color = '#00ffcc';
-            }
         }
         
         // Event listeners
         document.addEventListener('keydown', (e) => {
             keys[e.key] = true;
+            lastKeyTime = Date.now();
             
             // Pause game
-            if (e.key === 'p' || e.key === 'P') {
+            if (e.key === 't' || e.key === 'T') {
                 if (gameState.running && !gameState.gameOver) {
                     gameState.paused = !gameState.paused;
                     pauseScreen.style.display = gameState.paused ? 'flex' : 'none';
                     
                     if (gameState.paused) {
-                        drawPauseScene();
+                        drawPauseBackground();
                     } else {
                         requestAnimationFrame(gameLoop);
                     }
                 }
             }
             
-            // Prevent spacebar from scrolling page
+            // Prevent spacebar scroll
             if (e.key === ' ') {
                 e.preventDefault();
             }
             
-            // Track last key press for idle detection
-            lastKeyTime = Date.now();
-            
-            // Wake up if sleeping
+            // Wake up
             if (player.sleeping) {
                 player.sleeping = false;
                 sleepIndicator.style.display = 'none';
@@ -2436,49 +3210,57 @@
             keys[e.key] = false;
         });
         
-        // Button event listeners
-        document.getElementById('startButton').addEventListener('click', initGame);
+        // Mobile controls
+        document.getElementById('mobileLeft').addEventListener('touchstart', () => keys['ArrowLeft'] = true);
+        document.getElementById('mobileLeft').addEventListener('touchend', () => keys['ArrowLeft'] = false);
+        document.getElementById('mobileRight').addEventListener('touchstart', () => keys['ArrowRight'] = true);
+        document.getElementById('mobileRight').addEventListener('touchend', () => keys['ArrowRight'] = false);
+        document.getElementById('mobileJump').addEventListener('touchstart', () => keys[' '] = true);
+        document.getElementById('mobileJump').addEventListener('touchend', () => keys[' '] = false);
+        document.getElementById('mobilePower').addEventListener('touchstart', () => {
+            if (!gameState.destructionMode && gameState.stars >= 5) {
+                activateDestructionMode();
+            }
+        });
         
+        // Ability buttons
+        document.getElementById('speedBoostBtn').addEventListener('click', activateSpeedBoost);
+        document.getElementById('shieldBtn').addEventListener('click', activateShield);
+        
+        // Game control buttons
+        document.getElementById('startButton').addEventListener('click', initGame);
         document.getElementById('restartButton').addEventListener('click', () => {
             gameOverScreen.style.display = 'none';
             initGame();
         });
-        
         document.getElementById('menuButton').addEventListener('click', () => {
             gameOverScreen.style.display = 'none';
             gameStartScreen.style.display = 'flex';
         });
-        
         document.getElementById('resumeButton').addEventListener('click', () => {
             gameState.paused = false;
             pauseScreen.style.display = 'none';
             requestAnimationFrame(gameLoop);
         });
-        
         document.getElementById('tutorialButton').addEventListener('click', () => {
             pauseScreen.style.display = 'none';
             tutorialScreen.style.display = 'flex';
         });
-        
         document.getElementById('exitButton').addEventListener('click', () => {
-            // Close the tab/window
             if (confirm("Çıkmak ister misiniz?")) {
                 window.close();
             }
         });
-        
         document.getElementById('closeTutorialButton').addEventListener('click', () => {
             tutorialScreen.style.display = 'none';
             pauseScreen.style.display = 'flex';
-            drawPauseScene();
+            drawPauseBackground();
         });
         
-        // Prevent right-click menu on canvas
-        canvas.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-        });
+        // Prevent right-click
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
         
-        // Initialize canvas size
+        // Resize canvas
         function resizeCanvas() {
             const container = gameContainer;
             const maxWidth = 800;
@@ -2495,13 +3277,10 @@
             pauseCanvas.style.height = `${maxHeight * scale}px`;
         }
         
-        // Handle window resize
         window.addEventListener('resize', resizeCanvas);
-        
-        // Initial resize
         resizeCanvas();
         
-        // Display start screen initially
+        // Start screen
         gameStartScreen.style.display = 'flex';
     </script>
 </body>
